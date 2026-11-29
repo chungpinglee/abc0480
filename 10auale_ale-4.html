@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美元 6AUALE 利變還本險與台幣 ALE 整合分析系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap');
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-btn {
+      background-color: #f1f5f9;
+      color: #334155;
+    }
+    .tab-btn:hover {
+      background-color: #16a34a;
+      color: #ffffff;
+    }
+    .tab-btn.active {
+      background-color: #ec4899;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(236, 72, 153, 0.35);
+    }
+    .tab-btn.active:hover {
+      background-color: #16a34a;
+      color: #ffffff;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .ctrl-tooltip {
+      position: relative;
+    }
+    .ctrl-tooltip::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background-color: #0f172a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.4;
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 40;
+    }
+    .ctrl-tooltip::before {
+      content: '';
+      position: absolute;
+      bottom: calc(100% + 3px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      border-width: 5px 5px 0 5px;
+      border-style: solid;
+      border-color: #0f172a transparent transparent transparent;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 40;
+    }
+    .ctrl-tooltip:hover::after,
+    .ctrl-tooltip:hover::before {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    @keyframes slowBlink {
+      0%, 100% { opacity: 1; color: #dc2626; text-shadow: 0 0 6px rgba(220, 38, 38, 0.25); }
+      50% { opacity: 0.22; color: #991b1b; text-shadow: none; }
+    }
+    .animate-slow-blink {
+      animation: slowBlink 1.8s infinite ease-in-out;
+      color: #dc2626 !important;
+      font-weight: 900;
+    }
+    .proposal-cell:hover {
+      background-color: #fef08a !important;
+      color: #0f172a !important;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #ffffff; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部標題與全域工具列 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="backPrevBtn" type="button" onclick="handleBackPrev()" data-editable-id="backPrevBtn" data-link-url="" data-link-new-tab="true" title="點擊返回上一頁（滑鼠右鍵可編輯名稱與連結）" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-xs sm:text-sm shadow-2xs transition flex items-center gap-1.5 cursor-pointer">
+          <span>←</span>
+          <span class="editable-label">回上頁</span>
+        </button>
+        <div>
+          <h1 id="headerMainTitle" data-editable-id="headerMainTitle" data-link-url="" data-link-new-tab="true" title="滑鼠右鍵可編輯名稱與連結" class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight cursor-context-menu">美元 6AUALE 利變還本險與增值回饋分享金分析</h1>
+          <p id="headerSubTitle" data-editable-id="headerSubTitle" data-link-url="" data-link-new-tab="true" title="滑鼠右鍵可編輯名稱與連結" class="text-xs text-slate-500 mt-0.5 cursor-context-menu">南山人壽年年發美元利率變動型還本終身保險（6AUALE｜保額 10 萬美元）｜30歲女性 vs 50歲女性 雙 XIRR 精算比較</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <button id="open10AualeBtn" type="button" data-editable-id="open10AualeBtn" data-link-url="" data-link-new-tab="true" onclick="open10AualeNewPage()" title="點擊返回／進入 10AUALE（保額 7 萬美元）分析頁面" class="px-3.5 py-1.5 text-xs sm:text-sm font-black bg-pink-600 hover:bg-pink-700 text-white rounded-lg border border-pink-700 transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+          <span>⇄</span>
+          <span class="editable-label">10AUALE</span>
+        </button>
+        <button id="switchProductViewBtn" type="button" data-editable-id="switchProductViewBtn" data-link-url="" data-link-new-tab="true" onclick="toggleProductWorkspace()" class="px-3 py-1.5 text-xs sm:text-sm font-bold bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white rounded-lg border border-indigo-300 transition flex items-center gap-1.5 shadow-2xs cursor-pointer">
+          <span>↩</span>
+          <span class="editable-label">回到台幣 ALE 頁面</span>
+        </button>
+        <button id="toggleControlsBtn" type="button" data-editable-id="toggleControlsBtn" data-link-url="" data-link-new-tab="true" onclick="toggleControlsPanel()" class="px-3 py-1.5 text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg border border-amber-300 transition flex items-center gap-1.5 cursor-pointer">
+          <span class="editable-label">▲ 隱藏選單</span>
+        </button>
+        <button id="copySummaryBtn" type="button" data-editable-id="copySummaryBtn" data-link-url="" data-link-new-tab="true" onclick="activeWorkspace === 'ale' ? aleCopySummaryText() : copySummaryText()" class="px-3 py-1.5 text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg border border-slate-300 transition cursor-pointer">
+          <span class="editable-label">複製摘要</span>
+        </button>
+        <button id="exportJsonBtn" type="button" data-editable-id="exportJsonBtn" data-link-url="" data-link-new-tab="true" onclick="exportAllJsonBackup()" title="一鍵匯出 ALE 與 AUALE 完整 JSON 備份" class="px-3 py-1.5 text-xs sm:text-sm font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg border border-emerald-300 transition cursor-pointer">
+          <span class="editable-label">匯出 JSON</span>
+        </button>
+        <button id="importJsonBtn" type="button" data-editable-id="importJsonBtn" data-link-url="" data-link-new-tab="true" onclick="triggerJsonImport()" title="匯入 ALE 與 AUALE JSON 備份檔" class="px-3 py-1.5 text-xs sm:text-sm font-bold bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-lg border border-teal-300 transition cursor-pointer">
+          <span class="editable-label">匯入 JSON</span>
+        </button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" onchange="handleJsonFileUpload(event)" />
+        <button id="printPdfBtn" type="button" data-editable-id="printPdfBtn" data-link-url="" data-link-new-tab="true" onclick="window.print()" class="px-3 py-1.5 text-xs sm:text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm transition cursor-pointer">
+          <span class="editable-label">列印 / 存 PDF</span>
+        </button>
+        <button id="gearSaveNewHtmlBtn" type="button" data-editable-id="gearSaveNewHtmlBtn" data-link-url="" data-link-new-tab="true" onclick="saveUpdatedHtmlFile()" title="將原檔案與修改後資料寫入並另存新檔" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 右鍵編輯名稱與連結網址彈窗 -->
+  <div id="contextEditModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="text-base font-black text-slate-900">✏️ 編輯顯示名稱與超連結</h3>
+        <button type="button" onclick="closeContextEditModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">顯示名稱</label>
+          <input type="text" id="ctxEditLabelInput" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 font-semibold" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">連結網址（留空則維持原本按鈕／分析功能）</label>
+          <input type="url" id="ctxEditUrlInput" placeholder="https://example.com" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+          <input type="checkbox" id="ctxEditNewTabCheckbox" class="rounded border-slate-300 text-blue-600" checked />
+          <span>於新分頁開啟連結</span>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeContextEditModal()" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">取消</button>
+        <button type="button" onclick="saveContextEditModal()" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs">儲存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 可拖曳之隱藏式詳細計算式卡片 -->
+  <div id="proposalFormulaCard" style="display:none; position:fixed; z-index:9999; width:480px; max-width:94vw; max-height:80vh; overflow-y:auto; background-color:#fefce8; color:#1e40af; border:2.5px solid #eab308; border-radius:16px; box-shadow:0 24px 40px -8px rgba(15,23,42,0.35); cursor:pointer;" class="select-none">
+    <div id="proposalFormulaHeader" class="px-4 py-2.5 bg-amber-200/90 border-b border-amber-300 rounded-t-xl flex items-center justify-between cursor-grab active:cursor-grabbing">
+      <h5 id="proposalFormulaTitle" class="font-black text-xs sm:text-sm text-amber-950">詳細計算式</h5>
+      <button type="button" onclick="closeFormulaCard(event)" class="text-amber-900 hover:text-rose-700 font-black text-base leading-none px-1">&times;</button>
+    </div>
+    <div id="proposalFormulaBody" class="p-4 space-y-2 text-xs text-blue-950 leading-relaxed"></div>
+    <div class="px-4 py-1.5 bg-amber-100/80 border-t border-amber-200 rounded-b-xl text-[11px] text-amber-900 font-bold flex items-center justify-between">
+      <span>💡 點擊卡片任何一處即可關閉</span>
+      <span>按住頂部可自由拖曳 ✋</span>
+    </div>
+  </div>
+
+  <!-- 訊息提示框 -->
+  <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg border border-slate-700"></div>
+
+  <!-- 全頁 Apple Pencil / 螢光筆(3色) / 細字紅筆(3粗細) / 橡皮擦 覆蓋層與懸浮工具列 -->
+  <canvas id="redPenOverlayCanvas" class="no-print" style="position:absolute; top:0; left:0; pointer-events:none; z-index:45;"></canvas>
+  <div id="eraserCursorBadge" class="no-print" style="display:none; position:fixed; pointer-events:none; z-index:9998; width:44px; height:44px; border-radius:9999px; border:2.5px dashed #ef4444; background:rgba(254,226,226,0.45); transform:translate(-50%,-50%); box-shadow:0 2px 8px rgba(0,0,0,0.18);"></div>
+  <div id="pencilToolbar" class="no-print fixed bottom-4 left-4 z-50 flex flex-wrap items-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-900/95 text-white backdrop-blur-md shadow-xl border border-slate-700 select-none">
+    <button id="penModeToggleBtn" type="button" onclick="togglePenDrawMode()" title="iPad 使用 Apple Pencil 可隨時直接畫重點；手指或滑鼠可切換塗鴉模式" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-100 transition cursor-pointer">
+      模式：操作網頁
+    </button>
+
+    <!-- 螢光筆 + 3色選擇（黃色、綠色、粉紅色） -->
+    <div class="inline-flex items-center gap-1.5 bg-slate-800/90 px-2 py-1 rounded-xl border border-slate-700">
+      <button id="toolHighlighterBtn" type="button" onclick="setAnnotationTool('highlighter')" class="px-2 py-1 rounded-lg text-xs font-black bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+        🖍️ 螢光筆
+      </button>
+      <button id="hlColorYellowBtn" type="button" onclick="setHighlighterColor('yellow')" title="黃色螢光筆" class="w-5 h-5 rounded-full border-2 border-white ring-2 ring-amber-300 transition cursor-pointer" style="background-color:#facc15;"></button>
+      <button id="hlColorGreenBtn" type="button" onclick="setHighlighterColor('green')" title="綠色螢光筆" class="w-5 h-5 rounded-full border border-slate-400 opacity-75 hover:opacity-100 transition cursor-pointer" style="background-color:#4ade80;"></button>
+      <button id="hlColorPinkBtn" type="button" onclick="setHighlighterColor('pink')" title="粉紅色螢光筆" class="w-5 h-5 rounded-full border border-slate-400 opacity-75 hover:opacity-100 transition cursor-pointer" style="background-color:#f472b6;"></button>
+    </div>
+
+    <!-- 細字紅筆 + 3種厚度選擇（細、中、粗） -->
+    <div class="inline-flex items-center gap-1 bg-slate-800/90 px-2 py-1 rounded-xl border border-slate-700">
+      <button id="toolRedPenBtn" type="button" onclick="setAnnotationTool('pen')" class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-100 transition cursor-pointer">
+        🖊️ 細字紅筆
+      </button>
+      <button id="penWidthThinBtn" type="button" onclick="setPenWidthLevel('thin')" title="紅筆厚度：細" class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-700 text-slate-200 transition cursor-pointer">細</button>
+      <button id="penWidthMedBtn" type="button" onclick="setPenWidthLevel('medium')" title="紅筆厚度：中" class="px-1.5 py-0.5 rounded text-[11px] font-black bg-rose-500 text-white transition cursor-pointer">中</button>
+      <button id="penWidthThickBtn" type="button" onclick="setPenWidthLevel('thick')" title="紅筆厚度：粗" class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-700 text-slate-200 transition cursor-pointer">粗</button>
+    </div>
+
+    <button id="toolEraserBtn" type="button" onclick="setAnnotationTool('eraser')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-100 transition cursor-pointer">
+      🧽 橡皮擦
+    </button>
+    <button id="toolUndoBtn" type="button" onclick="undoLastAnnotation()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer">
+      ↩ 復原
+    </button>
+    <button id="clearRedPenBtn" type="button" onclick="clearAllRedPenStrokes()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
+      🗑️ 清除
+    </button>
+  </div>
+
+
+  <!-- ======================================================================
+       工作區一：美元 6AUALE 利變還本險與增值回饋分享金分析
+       ====================================================================== -->
+  <main id="aualeWorkspace" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- 情境頁籤與圖表控制列 -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm print-shadow-none space-y-4">
+      <div id="controlsPanel" class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 transition-all">
+        <!-- 比較情境選單 -->
+        <div class="flex flex-wrap gap-2 no-print" id="modeTabs">
+          
+          <button data-mode="age_cmp" class="tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">6AUALE 跨年齡比較（30歲女性 vs 50歲女性）</button>
+          <button data-mode="only_30" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">僅看 30歲女性（6AUALE｜保額10萬）</button>
+          <button data-mode="only_50" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">僅看 50歲女性（6AUALE｜保額10萬）</button>
+        
+        </div>
+
+        <!-- 橫軸與曲線開關 -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button id="toggleXAxisBtn" onclick="toggleXAxis()" data-tip="點擊切換橫軸顯示「保單年度」或「保險年齡」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">橫軸：保單年度</button>
+          <button id="toggleRangeBtn" onclick="toggleRange()" data-tip="點擊切換「前 30 年度聚焦」或「全期至 110 歲」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 transition">範圍：前 30 年度聚焦</button>
+          <button id="toggleHypoXirrBtn" onclick="toggleCurve('hypoXirr')" data-tip="顯示中：點擊可隱藏「假設值 XIRR (含A.C.D)」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition">假設值 XIRR</button>
+          <button id="toggleBaseXirrBtn" onclick="toggleCurve('baseXirr')" data-tip="顯示中：點擊可隱藏「確定值 XIRR (不含A.D)」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-300 transition">確定值 XIRR</button>
+          <button id="toggleSurrBtn" onclick="toggleCurve('surr')" data-tip="顯示中：點擊可隱藏「終止契約解約金」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 transition">解約金曲線</button>
+          <button id="toggleDeathBtn" onclick="toggleCurve('death')" data-tip="顯示中：點擊可隱藏「身故/失能保障」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition">壽險保障曲線</button>
+          <button id="togglePremBtn" onclick="toggleCurve('prem')" data-tip="顯示中：點擊可隱藏「累積已繳保費」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 transition">累積保費曲線</button>
+          <button id="toggleCouponBtn" onclick="toggleCurve('coupon')" data-tip="顯示中：點擊可隱藏「累計領回(還本+A)」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 transition">累計領回曲線</button>
+        </div>
+      </div>
+
+      <!-- 一體化即時變動數據對照表格 (HUD Table) -->
+      <div class="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="hudBadge" class="inline-flex items-center px-3 py-1 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white">第 10 保單年度</span>
+            <span id="hudLockTag" class="hidden inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-800 border border-blue-300">📌 已鎖定（點擊圖表解鎖）</span>
+            <span id="hudShareTag" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-black bg-amber-100 border border-amber-300 animate-slow-blink">分享金調幅：100%</span>
+          </div>
+          <span class="text-xs text-slate-500 no-print">💡 單位：美元（USD）｜移動滑鼠即時對照，點擊圖表可「鎖定／解鎖」垂直引導線</span>
+        </div>
+        <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2 px-3 font-semibold">比較方案</th>
+                <th class="py-2 px-3 font-semibold text-center">階段狀態</th>
+                <th class="py-2 px-3 font-semibold text-right">假設值 XIRR<br><span class="text-[10px] font-normal">(含A.C.D)</span></th>
+                <th class="py-2 px-3 font-semibold text-right">確定值 XIRR<br><span class="text-[10px] font-normal">(不含A.D)</span></th>
+                <th class="py-2 px-3 font-semibold text-right">累積已繳保費</th>
+                <th class="py-2 px-3 font-semibold text-right">終止契約領取金</th>
+                <th class="py-2 px-3 font-semibold text-right">身故/失能保障</th>
+                <th class="py-2 px-3 font-semibold text-right">累計領回(還本+A)</th>
+              </tr>
+            </thead>
+            <tbody id="hudTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 雙 Y 軸互動走勢圖 -->
+      <div class="chart-container pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 mb-2 px-1">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-semibold text-slate-800">左軸（%）：假設值 XIRR（實線）／ 確定值 XIRR（短虛線）</span>
+            <span class="font-medium text-slate-600">右軸（萬美元）：解約金（點線）／ 保障（長虛線）／ 累積保費（雙點劃線）／ 累計領回（菱形線）</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 no-print">
+              <label for="chartZoomSlider" class="text-slate-600 font-medium whitespace-nowrap">圖示縮放：</label>
+              <input id="chartZoomSlider" type="range" min="50" max="120" step="5" value="100" oninput="updateChartZoom(this.value)" class="w-24 sm:w-28 accent-blue-600 cursor-pointer" />
+              <span id="chartZoomLabel" class="font-bold text-blue-700 w-10 text-right">100%</span>
+              <button type="button" onclick="updateChartZoom(100)" class="text-[11px] px-1.5 py-0.5 rounded bg-white hover:bg-slate-200 text-slate-600 border border-slate-300 transition">重設</button>
+            </div>
+            <div id="chartPlanLegend" class="flex flex-wrap items-center gap-3 font-semibold"></div>
+          </div>
+        </div>
+        <div class="w-full overflow-x-auto flex justify-center">
+          <div id="chartZoomInner" style="width: 100%; transition: width 0.15s ease;">
+            <svg id="aualeChart" viewBox="0 0 960 440" class="w-full h-auto overflow-visible cursor-crosshair"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 四大關鍵指標摘要卡片 -->
+    <section id="kpiCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
+
+    <!-- 利益彙整試算表（15 欄雙層原版結構 + 4 欄 XIRR 精算分析） -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm print-shadow-none overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span>
+            <h2 id="tableSectionTitle" class="text-base sm:text-lg font-black text-slate-900">利益彙整試算表（全期數值）</h2>
+            <select id="tablePlanSelect" onchange="onTablePlanChange(this.value)" class="px-3 py-1.5 text-xs sm:text-sm font-bold text-blue-900 bg-blue-50 border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+              
+              <option value="f30_6">女性（30歲）- 6年期 6AUALE｜保額 10 萬美元（年繳 35,521 美元）</option>
+              <option value="f50_6">女性（50歲）- 6年期 6AUALE｜保額 10 萬美元（年繳 35,521 美元）</option>
+        
+            </select>
+          </div>
+          <div class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200">
+            👉 點擊表格中任一數值即可彈出「隱藏式詳細計算式」，再次點擊任一處關閉，可自由拖曳
+          </div>
+        </div>
+
+        <!-- 增值分享金（第6年起）調幅拉桿（10% ~ 120%） -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-2 bg-amber-50 rounded-xl border border-amber-300 shadow-2xs no-print">
+            <span class="text-xs font-black text-amber-950 flex items-center gap-1.5">
+              <span>🎚️ 增值分享金(第6年起)調幅：</span>
+              <strong id="displaySliderRatio" class="px-2 py-0.5 rounded-md bg-amber-200 font-black text-xs border border-amber-400 animate-slow-blink">100%</strong>
+            </span>
+            <input type="range" id="sliderShareRatio" min="10" max="120" step="10" value="100" oninput="onShareRatioChange(this.value)" class="w-32 sm:w-44 h-2 bg-amber-200 rounded-lg appearance-none cursor-pointer accent-rose-600" />
+            <span class="text-xs text-amber-900 font-bold">(10% ~ 120%)</span>
+            <button type="button" onclick="onShareRatioChange(100)" class="text-xs bg-white hover:bg-amber-100 text-amber-950 px-2.5 py-1 rounded-lg border border-amber-300 font-bold transition cursor-pointer">重設100%</button>
+          </div>
+          <div id="tableSummaryNote" class="text-xs text-slate-600 font-medium"></div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[600px]">
+        <table class="w-full text-xs border-collapse border border-slate-300 font-sans">
+          <thead class="text-[11px] font-bold text-slate-900 sticky top-0 z-10 select-none">
+            <tr class="border-b border-slate-300">
+              <th rowspan="2" class="py-2 px-1.5 text-center border-r border-slate-300 bg-white min-w-[44px]">保單<br>年度<br>(末)</th>
+              <th rowspan="2" class="py-2 px-1.5 text-center border-r border-slate-300 bg-white min-w-[44px]">保險<br>年齡</th>
+              <th rowspan="2" class="py-2 px-2 text-center border-r border-slate-300 min-w-[76px]" style="background-color:#FCE7F3;">累積<br>保險費<br>(<span class="animate-slow-blink">折扣後</span>)</th>
+              <th colspan="3" class="py-1.5 px-2 text-center border-r border-slate-300" style="background-color:#FEF3C7;">增值回饋分享金(<span class="animate-slow-blink">預估值</span>)</th>
+              <th colspan="3" class="py-1.5 px-2 text-center border-r border-slate-300" style="background-color:#FEF3C7;">生存還本保險金(<span class="animate-slow-blink">預估值</span>)</th>
+              <th colspan="3" class="py-1.5 px-2 text-center border-r border-slate-300" style="background-color:#FEF3C7;">身故/完全失能給付金額(<span class="animate-slow-blink">已擇高</span>)</th>
+              <th colspan="3" class="py-1.5 px-2 text-center border-r border-slate-300" style="background-color:#FEF3C7;">終止契約領取金額(註2)</th>
+              <th colspan="4" class="py-1.5 px-2 text-center font-black" style="background-color:#EDE9FE; border-left:2px solid #8b5cf6;">每年度結算財務分析 (XIRR)</th>
+            </tr>
+            <tr class="border-b-2 border-slate-300 text-[10px]">
+              <th class="py-1 px-1.5 text-center border-r border-slate-300" style="background-color:#FEF3C7;">當年度<br>金額<br>(A)</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300" style="background-color:#FEF3C7;">儲存生息<br>之<br>累計金額<br>(B)</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300" style="background-color:#FEF3C7;">累計增額繳清<br>保險基本保額</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300" style="background-color:#FEF3C7;">「基本保<br>額」對應之<br>金額<br>(C)</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300" style="background-color:#FEF3C7;">「累計增額繳清<br>保險基本保<br>額」對應之金<br>額(<span class="animate-slow-blink">預估值</span>)(D)</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300" style="background-color:#E0F2FE;">累計金額<br>(<span class="animate-slow-blink">預估值</span>)<br>(累計C+D)</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300" style="background-color:#FEF3C7;">「基本保<br>額」對應之保<br>險金<br>(E)</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300" style="background-color:#FEF3C7;">「累計增額繳<br>清保險基本保<br>額」對應之保<br>險金(<span class="animate-slow-blink">預估值</span>)(F)</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300" style="background-color:#E0F2FE;">合計<br>(<span class="animate-slow-blink">預估值</span>)<br>(A+E+F)</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300" style="background-color:#FEF3C7;">「基本保<br>額」對應之金<br>額<br>(G)</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300" style="background-color:#FEF3C7;">「累計增額繳<br>清保險基本保<br>額」對應之金<br>額(<span class="animate-slow-blink">預估值</span>)(H)</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300" style="background-color:#DCFCE7;">合計<br>(<span class="animate-slow-blink">預估值</span>)<br>(A+G+H)</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300 font-extrabold" style="background-color:#FEF3C7; border-left:2px solid #8b5cf6;">每年還本<br>(A+C+D)</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300 font-extrabold" style="background-color:#FEF9C3;">還本/保費</th>
+              <th class="py-1 px-1.5 text-center border-r border-slate-300 font-extrabold" style="background-color:#FEF08A;">不含A.D<br>確定XIRR</th>
+              <th class="py-1 px-1.5 text-center font-extrabold" style="background-color:#EDE9FE;">含A.C.D<br>假設XIRR</th>
+            </tr>
+          </thead>
+          <tbody id="proposalTableBody" class="divide-y divide-slate-200 bg-white font-mono text-[11px]"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       工作區二：外掛併入之台幣 ALE 商品分析
+       ====================================================================== -->
+  <main id="aleWorkspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm print-shadow-none space-y-4">
+      <div id="aleControlsPanel" class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 transition-all">
+        <div class="flex flex-wrap gap-2 no-print" id="aleModeTabs">
+          <button data-mode="age30" class="tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">30歲女性（10年期 vs 20年期）</button>
+          <button data-mode="age50" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">50歲女性（10年期 vs 20年期）</button>
+          <button data-mode="term10" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">10年期跨年齡（30歲 vs 50歲）</button>
+          <button data-mode="term20" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">20年期跨年齡（30歲 vs 50歲）</button>
+          <button data-mode="only30_10" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">僅看30歲（10年期）</button>
+          <button data-mode="only30_20" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">僅看30歲（20年期）</button>
+          <button data-mode="only50_10" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">僅看50歲（10年期）</button>
+          <button data-mode="only50_20" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">僅看50歲（20年期）</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button id="aleToggleXAxisBtn" onclick="aleToggleXAxis()" data-tip="點擊切換橫軸顯示「保險年齡」或「保單年度」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">橫軸：保險年齡</button>
+          <button id="aleToggleRangeBtn" onclick="aleToggleRange()" data-tip="點擊切換顯示「全年度(第1年起)」或「僅期滿後(第10年起)」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 transition">範圍：全年度 (第1年起)</button>
+          <button id="aleToggleXirrBtn" onclick="aleToggleCurve('xirr')" data-tip="顯示中：點擊可隱藏「解約 XIRR 曲線」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition">解約 XIRR 曲線</button>
+          <button id="aleToggleCvBtn" onclick="aleToggleCurve('cv')" data-tip="顯示中：點擊可隱藏「保單價值曲線」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 transition">保單價值曲線</button>
+          <button id="aleToggleLifeBtn" onclick="aleToggleCurve('life')" data-tip="顯示中：點擊可隱藏「壽險保障曲線」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition">壽險保障曲線</button>
+          <button id="aleTogglePremBtn" onclick="aleToggleCurve('prem')" data-tip="顯示中：點擊可隱藏「累積已繳保費曲線」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 transition">累積已繳保費曲線</button>
+          <button id="aleToggleCouponBtn" onclick="aleToggleCurve('coupon')" data-tip="顯示中：點擊可隱藏「還本累積曲線」" class="ctrl-tooltip px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 transition">還本累積曲線</button>
+        </div>
+      </div>
+
+      <!-- 台幣 ALE 一體化即時變動數據對照表格 -->
+      <div class="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span id="aleHudBadge" class="inline-flex items-center px-3 py-1 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white">保險年齡 30 歲（第 1 保單年度）</span>
+            <span id="aleHudLockTag" class="hidden inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-800 border border-blue-300">📌 已鎖定（點擊圖表解鎖）</span>
+            <span id="aleHudCrossoverTag" class="hidden inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">★ 黃金交叉點</span>
+          </div>
+          <span class="text-xs text-slate-500 no-print">💡 單位：新台幣（NTD）｜移動滑鼠檢視各年度，點擊圖表可「鎖定／解鎖」垂直引導線</span>
+        </div>
+        <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2 px-3 font-semibold">比較方案</th>
+                <th class="py-2 px-3 font-semibold text-center">階段狀態</th>
+                <th class="py-2 px-3 font-semibold text-right">解約 XIRR</th>
+                <th class="py-2 px-3 font-semibold text-right">累積已繳保費</th>
+                <th class="py-2 px-3 font-semibold text-right">保單價值 (解約金)</th>
+                <th class="py-2 px-3 font-semibold text-right">壽險保障</th>
+                <th class="py-2 px-3 font-semibold text-right">累計領回還本金</th>
+              </tr>
+            </thead>
+            <tbody id="aleHudTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 台幣 ALE 互動 SVG 雙 Y 軸走勢圖 -->
+      <div class="chart-container pt-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 mb-2 px-1">
+          <div class="flex flex-wrap items-center gap-4">
+            <span id="aleLeftAxisLegend" class="font-semibold text-slate-800">左軸（實線）：解約 XIRR（%）</span>
+            <span id="aleRightAxisLegend" class="font-medium text-slate-600">右軸（萬元）：保單價值（點線）／ 壽險保障（長虛線）／ 累積保費（雙點劃線）／ 還本累積（菱形線）</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 no-print">
+              <label for="aleChartZoomSlider" class="text-slate-600 font-medium whitespace-nowrap">圖示縮放：</label>
+              <input id="aleChartZoomSlider" type="range" min="50" max="120" step="5" value="100" oninput="aleUpdateChartZoom(this.value)" class="w-24 sm:w-28 accent-blue-600 cursor-pointer" />
+              <span id="aleChartZoomLabel" class="font-bold text-blue-700 w-10 text-right">100%</span>
+              <button type="button" onclick="aleUpdateChartZoom(100)" class="text-[11px] px-1.5 py-0.5 rounded bg-white hover:bg-slate-200 text-slate-600 border border-slate-300 transition">重設</button>
+            </div>
+            <div id="aleChartPlanLegend" class="flex flex-wrap items-center gap-3 font-semibold"></div>
+          </div>
+        </div>
+        <div class="w-full overflow-x-auto flex justify-center">
+          <div id="aleChartZoomInner" style="width: 100%; transition: width 0.15s ease;">
+            <svg id="aleXirrChart" viewBox="0 0 960 440" class="w-full h-auto overflow-visible cursor-crosshair"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="aleKpiCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm print-shadow-none overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">台幣 ALE 完整逐年保單價值、壽險保障與解約 XIRR 明細表</h2>
+          <p class="text-xs text-slate-500 mt-0.5">點擊任意列可將上方圖表游標鎖定至該年度</p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <input id="aleSearchInput" type="text" placeholder="搜尋年齡或年度 (如 56 或 65)..." oninput="aleRenderDetailTable()" class="px-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-48 sm:w-56" />
+          <button id="aleMilestoneFilterBtn" type="button" onclick="aleToggleMilestoneOnly()" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg border border-slate-300 transition">僅看關鍵節點</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto max-h-[540px]">
+        <table class="w-full text-xs sm:text-sm text-right border-collapse">
+          <thead id="aleDetailTableHead" class="bg-slate-100 text-slate-700 sticky top-0 z-10 border-b border-slate-200"></thead>
+          <tbody id="aleDetailTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <span>註：本試算工具整合美元 6AUALE 利變還本險（宣告利率假設 4.40% 非保證，預定利率 2.50%）與台幣 ALE 還本終身險；實際給付金額以保單條款為準。</span>
+      <span class="font-semibold text-slate-700">支援一鍵 JSON 備份與齒輪另存獨立 HTML 檔</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 共用工具函式
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    const fmtNum = n => Math.round(Number(n) || 0).toLocaleString('zh-TW');
+    const fmtDiff = (n, suffix = '') => (n > 0 ? `+${fmtNum(n)}${suffix}` : `${fmtNum(n)}${suffix}`);
+    const fmtPct = v => (v === null || v === undefined || isNaN(v)) ? '繳費中' : `${v.toFixed(2)}%`;
+    const fmtPctDiff = (a, b) => {
+      if (a === null || b === null || a === undefined || b === undefined) return '—';
+      const d = a - b;
+      return `${d >= 0 ? '+' : ''}${d.toFixed(2)}%`;
+    };
+    const getDiffColorClass = val => {
+      if (val === null || val === undefined || val === 0) return 'text-slate-600';
+      return val < 0 ? 'text-red-600 font-bold' : 'text-emerald-700 font-semibold';
+    };
+
+    function computeIRR(cashFlows) {
+      let low = -0.5, high = 0.5;
+      for (let iter = 0; iter < 100; iter++) {
+        const mid = (low + high) / 2;
+        let npv = 0;
+        for (let t = 0; t < cashFlows.length; t++) {
+          npv += cashFlows[t] / Math.pow(1 + mid, t);
+        }
+        if (npv > 0) low = mid;
+        else high = mid;
+      }
+      return ((low + high) / 2) * 100;
+    }
+
+    function getStageBadge(yr, payYears) {
+      if (yr < payYears) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800">繳費中 (${yr}/${payYears}年)</span>`;
+      } else if (yr === payYears) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">繳費期滿</span>`;
+      } else {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800">期滿還本中</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 6AUALE 兩份南山建議書完整逐年精算資料（格式：[yr, A, incr, C, D, E, F, G, H]）
+    // =========================================================================
+    const RAW_PROPOSALS = {"f30_6":{"id":"f30_6","name":"30歲女性-6AUALE","shortName":"30歲女-6年","insured":"女性（30歲）","productCode":"6AUALE","faceAmount":"10 萬美元","startAge":30,"payYears":6,"annualPrem":35521,"preDiscountPrem":36250,"highAmtPrem":35880,"color":"#2563eb","rows":[[1,575,0,0,0,55860,0,22050,0],[2,1261,308,0,0,102400,944,48640,590],[3,1983,966,0,0,159136,3034,76590,1896],[4,2728,1976,0,0,217264,6359,108640,3974],[5,3486,3332,0,0,276848,10988,155730,6867],[6,4308,5024,5000,251,337888,16976,209070,10610],[7,4309,5024,5000,251,338032,16983,211270,10614],[8,4309,5024,5000,251,338192,16991,211370,10619],[9,4309,5024,5000,251,338320,16997,211450,10623],[10,4308,5024,5000,251,338464,17005,211540,10628],[11,4322,5024,5000,251,338592,17012,211620,10632],[12,4322,5024,5000,251,296422,14892,211730,10637],[13,4322,5024,5000,251,296562,14899,211830,10642],[14,4322,5024,5000,251,296702,14906,211930,10647],[15,4322,5024,5000,251,296842,14913,212030,10652],[16,4322,5024,5000,251,296968,14920,212120,10657],[17,4322,5024,5000,251,297080,14926,212200,10661],[18,4335,5024,5000,251,297192,14931,212280,10665],[19,4334,5024,5000,251,297304,14937,212360,10669],[20,4334,5024,5000,251,297402,14941,212430,10672],[21,4334,5024,5000,251,297486,14945,212490,10675],[22,4335,5024,5000,251,255144,12819,212620,10682],[23,4334,5024,5000,251,255288,12826,212740,10688],[24,4346,5024,5000,251,255420,12833,212850,10694],[25,4346,5024,5000,251,255564,12840,212970,10700],[26,4347,5024,5000,251,255696,12846,213080,10705],[27,4346,5024,5000,251,255816,12852,213180,10710],[28,4346,5024,5000,251,255936,12858,213280,10715],[29,4346,5024,5000,251,256044,12864,213370,10720],[30,4347,5024,5000,251,256152,12869,213460,10724],[31,4358,5024,5000,251,256236,12874,213530,10728],[32,4358,5024,5000,251,235026,11808,213660,10734],[33,4370,5024,5000,251,235180,11816,213800,10741],[34,4371,5024,5000,251,235312,11822,213920,10747],[35,4370,5024,5000,251,235455,11830,214050,10754],[36,4382,5024,5000,251,235565,11835,214150,10759],[37,4382,5024,5000,251,235675,11841,214250,10764],[38,4383,5024,5000,251,235763,11845,214330,10768],[39,4382,5024,5000,251,235851,11850,214410,10772],[40,4382,5024,5000,251,235906,11852,214460,10774],[41,4382,5024,5000,251,235939,11854,214490,10776],[42,4383,5024,5000,251,218974,11002,214680,10786],[43,4394,5024,5000,251,219168,11011,214870,10795],[44,4394,5024,5000,251,219362,11022,215060,10805],[45,4394,5024,5000,251,219545,11031,215240,10814],[46,4407,5024,5000,251,219739,11040,215430,10823],[47,4407,5024,5000,251,219923,11049,215610,10832],[48,4407,5024,5000,251,220096,11058,215780,10841],[49,4407,5024,5000,251,220269,11066,215950,10849],[50,4420,5024,5000,251,220433,11075,216110,10857],[51,4419,5024,5000,251,220586,11083,216260,10865],[52,4419,5024,5000,251,220728,11090,216400,10872],[53,4419,5024,5000,251,220861,11096,216530,10878],[54,4432,5024,5000,251,220973,11102,216640,10884],[55,4431,5024,5000,251,221065,11107,216730,10889],[56,4431,5024,5000,251,221147,11111,216810,10893],[57,4431,5024,5000,251,221187,11113,216850,10895],[58,4432,5024,5000,251,221208,11114,216870,10896],[59,4431,5024,5000,251,221198,11113,216860,10895],[60,4431,5024,5000,251,221136,11110,216800,10892],[61,4431,5024,5000,251,221045,11106,216710,10888],[62,4432,5024,5000,251,217000,10902,217000,10902],[63,4443,5024,5000,251,217290,10917,217290,10917],[64,4443,5024,5000,251,217600,10932,217600,10932],[65,4457,5024,5000,251,217910,10948,217910,10948],[66,4456,5024,5000,251,218230,10964,218230,10964],[67,4469,5024,5000,251,218560,10980,218560,10980],[68,4469,5024,5000,251,218900,10998,218900,10998],[69,4481,5024,5000,251,219240,11015,219240,11015],[70,4481,5024,5000,251,219590,11032,219590,11032],[71,4493,5024,5000,251,219950,11050,219950,11050],[72,4493,5024,5000,251,220320,11069,220320,11069],[73,4505,5024,5000,251,220700,11088,220700,11088],[74,4517,5024,5000,251,221090,11108,221090,11108],[75,4517,5024,5000,251,221480,11127,221480,11127],[76,4530,5024,5000,251,221890,11148,221890,11148],[77,4530,5024,5000,251,222300,11168,222300,11168],[78,4542,5024,5000,251,222720,11189,222720,11189],[79,4555,5024,5000,251,223150,11211,223150,11211],[80,4567,5024,5000,251,223590,11233,223590,11233],[81,4567,5024,0,0,224030,11255,224030,11255]]},"f50_6":{"id":"f50_6","name":"50歲女性-6AUALE","shortName":"50歲女-6年","insured":"女性（50歲）","productCode":"6AUALE","faceAmount":"10 萬美元","startAge":50,"payYears":6,"annualPrem":35521,"preDiscountPrem":36250,"highAmtPrem":35880,"color":"#ec4899","rows":[[1,538,0,0,0,38612,0,20690,0],[2,1236,285,0,0,75456,662,47790,551],[3,1959,924,0,0,118884,2196,76290,1830],[4,2728,1913,0,0,163380,4660,108920,3883],[5,3510,3257,0,0,208980,8129,156740,6774],[6,4347,4945,5000,247,255696,12645,210950,10537],[7,4346,4945,5000,247,255816,12651,213180,10542],[8,4346,4945,5000,247,255936,12657,213280,10547],[9,4346,4945,5000,247,256044,12662,213370,10551],[10,4347,4945,5000,247,256152,12668,213460,10556],[11,4358,4945,5000,247,256236,12671,213530,10559],[12,4358,4945,5000,247,235026,11622,213660,10565],[13,4358,4945,5000,247,235180,11630,213800,10572],[14,4359,4945,5000,247,235312,11636,213920,10578],[15,4358,4945,5000,247,235455,11644,214050,10585],[16,4370,4945,5000,247,235565,11649,214150,10590],[17,4370,4945,5000,247,235675,11655,214250,10595],[18,4371,4945,5000,247,235763,11659,214330,10599],[19,4370,4945,5000,247,235851,11664,214410,10603],[20,4370,4945,5000,247,235906,11666,214460,10605],[21,4370,4945,5000,247,235939,11668,214490,10607],[22,4371,4945,5000,247,218974,10829,214680,10616],[23,4382,4945,5000,247,219168,10838,214870,10625],[24,4382,4945,5000,247,219362,10848,215060,10635],[25,4382,4945,5000,247,219545,10857,215240,10644],[26,4395,4945,5000,247,219739,10867,215430,10653],[27,4395,4945,5000,247,219923,10876,215610,10662],[28,4395,4945,5000,247,220096,10884,215780,10670],[29,4395,4945,5000,247,220269,10893,215950,10679],[30,4408,4945,5000,247,220433,10901,216110,10687],[31,4407,4945,5000,247,220586,10908,216260,10694],[32,4407,4945,5000,247,220728,10916,216400,10701],[33,4407,4945,5000,247,220861,10922,216530,10707],[34,4420,4945,5000,247,220973,10928,216640,10713],[35,4419,4945,5000,247,221065,10932,216730,10717],[36,4419,4945,5000,247,221147,10936,216810,10721],[37,4419,4945,5000,247,221187,10938,216850,10723],[38,4420,4945,5000,247,221208,10939,216870,10724],[39,4419,4945,5000,247,221198,10939,216860,10724],[40,4419,4945,5000,247,221136,10936,216800,10721],[41,4419,4945,5000,247,221045,10931,216710,10716],[42,4420,4945,5000,247,217000,10731,217000,10731],[43,4443,4945,5000,247,217290,10745,217290,10745],[44,4443,4945,5000,247,217600,10760,217600,10760],[45,4457,4945,5000,247,217910,10776,217910,10776],[46,4456,4945,5000,247,218230,10791,218230,10791],[47,4469,4945,5000,247,218560,10808,218560,10808],[48,4469,4945,5000,247,218900,10825,218900,10825],[49,4481,4945,5000,247,219240,10841,219240,10841],[50,4481,4945,5000,247,219590,10859,219590,10859],[51,4493,4945,5000,247,219950,10877,219950,10877],[52,4493,4945,5000,247,220320,10895,220320,10895],[53,4505,4945,5000,247,220700,10914,220700,10914],[54,4517,4945,5000,247,221090,10933,221090,10933],[55,4517,4945,5000,247,221480,10952,221480,10952],[56,4530,4945,5000,247,221890,10972,221890,10972],[57,4530,4945,5000,247,222300,10993,222300,10993],[58,4542,4945,5000,247,222720,11014,222720,11014],[59,4555,4945,5000,247,223150,11035,223150,11035],[60,4567,4945,5000,247,223590,11057,223590,11057],[61,4567,4945,0,0,224030,11078,224030,11078]]}};
+
+    // =========================================================================
+    // AUALE 狀態與精算引擎
+    // =========================================================================
+    let activeWorkspace = 'auale'; // 'auale' | 'ale'
+    let shareRatioPct = 100;
+    let currentMode = 'age_cmp';
+    let currentTablePlanKey = 'f30_6';
+    let xAxisType = 'yr';
+    let focus30Only = true;
+    let activeIndex = 9;
+    let isLocked = false;
+    let isControlsHidden = false;
+    const visibleCurves = {
+      hypoXirr: true,
+      baseXirr: true,
+      surr: true,
+      death: true,
+      prem: true,
+      coupon: true
+    };
+
+
+    const MODE_CONFIG = {
+      age_cmp: { planA: 'f30_6', planB: 'f50_6', single: false, desc: '6年期 6AUALE（保額 10 萬美元）：30歲女性 vs 50歲女性（年繳均為 35,521 美元，總繳 213,126 美元；第6年起年領基本還本 5,000 美元＋增額還本＋分享金）' },
+      only_30: { planA: 'f30_6', planB: 'f30_6', single: true, desc: '單一檢視：女性（30歲）6AUALE，保額 10 萬美元，折扣後年繳 35,521 美元，第 6 年起年領還本＋分享金約 9,559～9,818 美元，領至 110 歲' },
+      only_50: { planA: 'f50_6', planB: 'f50_6', single: true, desc: '單一檢視：女性（50歲）6AUALE，保額 10 萬美元，折扣後年繳 35,521 美元，第 6 年起年領還本＋分享金約 9,593～9,814 美元，領至 110 歲' }
+    };
+        
+
+    const computedPlansCache = {};
+    function getComputedPlan(key) {
+      const cacheKey = `${key}_${shareRatioPct}`;
+      if (computedPlansCache[cacheKey]) return computedPlansCache[cacheKey];
+      const p = RAW_PROPOSALS[key];
+      const ratio = shareRatioPct / 100;
+      const rows = [];
+      let cumCD = 0;
+      let cumCashAll = 0;
+      const cashAcdHistory = [];
+      const cashCHistory = [];
+
+      for (let i = 0; i < p.rows.length; i++) {
+        const [yr, rawA, incr, C, D, E, F, G, H] = p.rows[i];
+        const age = p.startAge + yr - 1;
+        const cumPrem = Math.min(yr, p.payYears) * p.annualPrem;
+        const isCashA = yr >= 6;
+        const A = isCashA ? Math.round(rawA * ratio) : rawA;
+        const cashA = isCashA ? A : 0;
+        const annualRepay = cashA + C + D;
+        cumCD += (C + D);
+        cumCashAll += annualRepay;
+        cashAcdHistory.push(annualRepay);
+        cashCHistory.push(C);
+
+        const deathTot = A + E + F;
+        const surrTot = A + G + H;
+        const repayPremRatio = cumPrem > 0 ? (annualRepay / cumPrem) * 100 : 0;
+
+        let baseXirr = null;
+        let hypoXirr = null;
+        if (yr >= p.payYears) {
+          const cfBase = new Array(yr + 1).fill(0);
+          const cfHypo = new Array(yr + 1).fill(0);
+          for (let t = 0; t < p.payYears; t++) {
+            cfBase[t] -= p.annualPrem;
+            cfHypo[t] -= p.annualPrem;
+          }
+          for (let t = 1; t <= yr; t++) {
+            cfBase[t] += cashCHistory[t - 1];
+            cfHypo[t] += cashAcdHistory[t - 1];
+          }
+          cfBase[yr] += G;
+          cfHypo[yr] += (G + H);
+          const bRate = computeIRR(cfBase);
+          const hRate = computeIRR(cfHypo);
+          baseXirr = bRate > -49 ? bRate : null;
+          hypoXirr = hRate > -49 ? hRate : null;
+        }
+
+        rows.push({
+          yr, age, cumPrem, A, isCashA, incr, C, D, cumCD, E, F, deathTot, G, H, surrTot,
+          annualRepay, cumCashAll, repayPremRatio, baseXirr, hypoXirr
+        });
+      }
+      const res = { ...p, rows };
+      computedPlansCache[cacheKey] = res;
+      return res;
+    }
+
+    function getAlignedSeries() {
+      const cfg = MODE_CONFIG[currentMode];
+      const pA = getComputedPlan(cfg.planA);
+      const pB = getComputedPlan(cfg.planB);
+      const maxLen = cfg.single ? pA.rows.length : Math.min(pA.rows.length, pB.rows.length);
+      const limit = focus30Only ? Math.min(30, maxLen) : maxLen;
+      const list = [];
+      for (let i = 0; i < limit; i++) {
+        list.push({ yr: pA.rows[i].yr, rA: pA.rows[i], rB: pB.rows[i] });
+      }
+      return list;
+    }
+
+    // =========================================================================
+    // 互動控制與渲染
+    // =========================================================================
+    document.querySelectorAll('#modeTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        const cfg = MODE_CONFIG[currentMode];
+        currentTablePlanKey = cfg.planA;
+        const sel = document.getElementById('tablePlanSelect');
+        if (sel) sel.value = currentTablePlanKey;
+        isLocked = false;
+        renderAll();
+      });
+    });
+
+    function toggleXAxis() {
+      xAxisType = xAxisType === 'yr' ? 'age' : 'yr';
+      document.getElementById('toggleXAxisBtn').textContent = `橫軸：${xAxisType === 'yr' ? '保單年度' : '保險年齡'}`;
+      renderAll();
+    }
+
+    function toggleRange() {
+      focus30Only = !focus30Only;
+      document.getElementById('toggleRangeBtn').textContent = `範圍：${focus30Only ? '前 30 年度聚焦' : '全期至 110 歲'}`;
+      isLocked = false;
+      renderAll();
+    }
+
+    function toggleCurve(key) {
+      visibleCurves[key] = !visibleCurves[key];
+      const map = {
+        hypoXirr: ['toggleHypoXirrBtn', '假設值 XIRR (含A.C.D)'],
+        baseXirr: ['toggleBaseXirrBtn', '確定值 XIRR (不含A.D)'],
+        surr: ['toggleSurrBtn', '終止契約解約金'],
+        death: ['toggleDeathBtn', '身故/失能保障'],
+        prem: ['togglePremBtn', '累積已繳保費'],
+        coupon: ['toggleCouponBtn', '累計領回(還本+A)']
+      };
+      const [btnId, label] = map[key];
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        btn.classList.toggle('line-through', !visibleCurves[key]);
+        const tip = visibleCurves[key]
+          ? `目前顯示中：點擊可隱藏「${label}」`
+          : `目前已隱藏（刪除線）：點擊可恢復顯示「${label}」`;
+        btn.setAttribute('data-tip', tip);
+        btn.setAttribute('title', tip);
+      }
+      renderChart();
+    }
+
+    function onShareRatioChange(val) {
+      shareRatioPct = Math.max(10, Math.min(120, Number(val) || 100));
+      document.getElementById('sliderShareRatio').value = shareRatioPct;
+      document.getElementById('displaySliderRatio').textContent = `${shareRatioPct}%`;
+      document.getElementById('hudShareTag').textContent = `分享金調幅：${shareRatioPct}%`;
+      renderAll();
+    }
+
+    function onTablePlanChange(key) {
+      currentTablePlanKey = key;
+      renderProposalTable();
+    }
+
+    function updateChartZoom(val) {
+      const z = Math.max(50, Math.min(120, Number(val) || 100));
+      document.getElementById('chartZoomSlider').value = z;
+      document.getElementById('chartZoomLabel').textContent = `${z}%`;
+      document.getElementById('chartZoomInner').style.width = `${z}%`;
+    }
+
+    function renderHudTable(series) {
+      const item = series[activeIndex] || series[0];
+      const cfg = MODE_CONFIG[currentMode];
+      const pA = getComputedPlan(cfg.planA);
+      const pB = getComputedPlan(cfg.planB);
+      const { rA, rB, yr } = item;
+
+      const badge = document.getElementById('hudBadge');
+      if (cfg.single || rA.age === rB.age) {
+        badge.textContent = `第 ${yr} 保單年度（保險年齡 ${rA.age} 歲）`;
+      } else {
+        badge.textContent = `第 ${yr} 保單年度（${pA.shortName} ${rA.age}歲 / ${pB.shortName} ${rB.age}歲）`;
+      }
+      document.getElementById('hudLockTag').classList.toggle('hidden', !isLocked);
+
+      const tbody = document.getElementById('hudTableBody');
+      if (cfg.single) {
+        const netGain = rA.surrTot + rA.cumCashAll - rA.cumPrem;
+        tbody.innerHTML = `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-semibold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${pA.color}"></span>${pA.name}
+            </td>
+            <td class="py-2.5 px-3 text-center">${getStageBadge(yr, pA.payYears)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-base" style="color:${rA.hypoXirr === null ? '#64748b' : pA.color}">${fmtPct(rA.hypoXirr)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${fmtPct(rA.baseXirr)}</td>
+            <td class="py-2.5 px-3 text-right text-rose-700 font-medium">${fmtNum(rA.cumPrem)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${fmtNum(rA.surrTot)}</td>
+            <td class="py-2.5 px-3 text-right font-medium text-slate-800">${fmtNum(rA.deathTot)}</td>
+            <td class="py-2.5 px-3 text-right text-teal-700 font-semibold">${fmtNum(rA.cumCashAll)}</td>
+          </tr>
+          <tr class="bg-slate-100/80 font-semibold text-slate-800">
+            <td colspan="4" class="py-2 px-3 text-xs text-slate-600">累計總利益（終止契約解約金 ＋ 累計領回 − 累積已繳保費）</td>
+            <td colspan="4" class="py-2 px-3 text-right ${getDiffColorClass(netGain)}">${fmtDiff(netGain, ' 美元')}</td>
+          </tr>
+        `;
+        return;
+      }
+
+      const dHypo = (rA.hypoXirr !== null && rB.hypoXirr !== null) ? Number((rA.hypoXirr - rB.hypoXirr).toFixed(4)) : null;
+      const dBase = (rA.baseXirr !== null && rB.baseXirr !== null) ? Number((rA.baseXirr - rB.baseXirr).toFixed(4)) : null;
+      const dPrem = rA.cumPrem - rB.cumPrem;
+      const dSurr = rA.surrTot - rB.surrTot;
+      const dDeath = rA.deathTot - rB.deathTot;
+      const dCash = rA.cumCashAll - rB.cumCashAll;
+
+      tbody.innerHTML = `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-semibold text-slate-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${pA.color}"></span>${pA.name}
+          </td>
+          <td class="py-2.5 px-3 text-center">${getStageBadge(yr, pA.payYears)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-base" style="color:${rA.hypoXirr === null ? '#64748b' : pA.color}">${fmtPct(rA.hypoXirr)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${fmtPct(rA.baseXirr)}</td>
+          <td class="py-2.5 px-3 text-right text-rose-700 font-medium">${fmtNum(rA.cumPrem)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${fmtNum(rA.surrTot)}</td>
+          <td class="py-2.5 px-3 text-right font-medium text-slate-800">${fmtNum(rA.deathTot)}</td>
+          <td class="py-2.5 px-3 text-right text-teal-700 font-semibold">${fmtNum(rA.cumCashAll)}</td>
+        </tr>
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-semibold text-slate-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${pB.color}"></span>${pB.name}
+          </td>
+          <td class="py-2.5 px-3 text-center">${getStageBadge(yr, pB.payYears)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-base" style="color:${rB.hypoXirr === null ? '#64748b' : pB.color}">${fmtPct(rB.hypoXirr)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${fmtPct(rB.baseXirr)}</td>
+          <td class="py-2.5 px-3 text-right text-rose-700 font-medium">${fmtNum(rB.cumPrem)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${fmtNum(rB.surrTot)}</td>
+          <td class="py-2.5 px-3 text-right font-medium text-slate-800">${fmtNum(rB.deathTot)}</td>
+          <td class="py-2.5 px-3 text-right text-teal-700 font-semibold">${fmtNum(rB.cumCashAll)}</td>
+        </tr>
+        <tr class="bg-slate-100/80 font-semibold text-slate-800">
+          <td colspan="2" class="py-2 px-3 text-xs text-slate-600">差異（${pA.shortName} − ${pB.shortName}）</td>
+          <td class="py-2 px-3 text-right ${getDiffColorClass(dHypo)}">${fmtPctDiff(rA.hypoXirr, rB.hypoXirr)}</td>
+          <td class="py-2 px-3 text-right ${getDiffColorClass(dBase)}">${fmtPctDiff(rA.baseXirr, rB.baseXirr)}</td>
+          <td class="py-2 px-3 text-right ${getDiffColorClass(dPrem)}">${fmtDiff(dPrem)}</td>
+          <td class="py-2 px-3 text-right ${getDiffColorClass(dSurr)}">${fmtDiff(dSurr)}</td>
+          <td class="py-2 px-3 text-right ${getDiffColorClass(dDeath)}">${fmtDiff(dDeath)}</td>
+          <td class="py-2 px-3 text-right ${getDiffColorClass(dCash)}">${fmtDiff(dCash)}</td>
+        </tr>
+      `;
+    }
+
+    function renderChart() {
+      const svg = document.getElementById('aualeChart');
+      const series = getAlignedSeries();
+      const cfg = MODE_CONFIG[currentMode];
+      const pA = getComputedPlan(cfg.planA);
+      const pB = getComputedPlan(cfg.planB);
+
+      document.getElementById('chartPlanLegend').innerHTML = cfg.single
+        ? `<span class="inline-flex items-center gap-1.5" style="color:${pA.color}"><span class="w-3 h-1.5 rounded-sm inline-block" style="background:${pA.color}"></span>${pA.name}</span>`
+        : `<span class="inline-flex items-center gap-1.5" style="color:${pA.color}"><span class="w-3 h-1.5 rounded-sm inline-block" style="background:${pA.color}"></span>${pA.name}</span>
+           <span class="inline-flex items-center gap-1.5" style="color:${pB.color}"><span class="w-3 h-1.5 rounded-sm inline-block" style="background:${pB.color}"></span>${pB.name}</span>`;
+
+      const W = 960, H = 440;
+      const pad = { top: 36, right: 74, bottom: 46, left: 62 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      let allXirr = [];
+      series.forEach(s => {
+        if (visibleCurves.hypoXirr && s.rA.hypoXirr !== null) allXirr.push(s.rA.hypoXirr);
+        if (visibleCurves.baseXirr && s.rA.baseXirr !== null) allXirr.push(s.rA.baseXirr);
+        if (!cfg.single) {
+          if (visibleCurves.hypoXirr && s.rB.hypoXirr !== null) allXirr.push(s.rB.hypoXirr);
+          if (visibleCurves.baseXirr && s.rB.baseXirr !== null) allXirr.push(s.rB.baseXirr);
+        }
+      });
+      const minY1 = allXirr.length ? Math.min(0, Math.floor(Math.min(...allXirr) * 2) / 2) : 0;
+      const maxY1 = allXirr.length ? Math.ceil((Math.max(...allXirr) + 0.4) * 2) / 2 : 5;
+
+      let maxAmtWan = 20;
+      series.forEach(s => {
+        if (visibleCurves.surr) maxAmtWan = Math.max(maxAmtWan, s.rA.surrTot / 10000, cfg.single ? 0 : s.rB.surrTot / 10000);
+        if (visibleCurves.death) maxAmtWan = Math.max(maxAmtWan, s.rA.deathTot / 10000, cfg.single ? 0 : s.rB.deathTot / 10000);
+        if (visibleCurves.prem) maxAmtWan = Math.max(maxAmtWan, s.rA.cumPrem / 10000, cfg.single ? 0 : s.rB.cumPrem / 10000);
+        if (visibleCurves.coupon) maxAmtWan = Math.max(maxAmtWan, s.rA.cumCashAll / 10000, cfg.single ? 0 : s.rB.cumCashAll / 10000);
+      });
+      const maxY2 = Math.ceil(maxAmtWan / 10) * 10;
+
+      const getX = idx => pad.left + (idx / Math.max(1, series.length - 1)) * plotW;
+      const getY1 = v => pad.top + plotH - ((v - minY1) / Math.max(0.5, maxY1 - minY1)) * plotH;
+      const getY2 = v => pad.top + plotH - (v / Math.max(1, maxY2)) * plotH;
+
+      let html = '';
+
+      // 繳費期底色標記
+      const maxPay = cfg.single ? pA.payYears : Math.max(pA.payYears, pB.payYears);
+      const idxPay = series.findIndex(s => s.yr === maxPay);
+      if (idxPay >= 0) {
+        const xPay = getX(idxPay);
+        html += `<rect x="${pad.left}" y="${pad.top}" width="${xPay - pad.left}" height="${plotH}" fill="#fef3c7" opacity="0.42" />`;
+        html += `<line x1="${xPay}" y1="${pad.top}" x2="${xPay}" y2="${pad.top + plotH}" stroke="#d97706" stroke-width="1" stroke-dasharray="4,3" />`;
+        html += `<text x="${(pad.left + xPay) / 2}" y="${pad.top + 16}" text-anchor="middle" fill="#b45309" font-size="11" font-weight="bold">第1~${maxPay}年繳費期間</text>`;
+      }
+
+      // 格線與左右刻度
+      const hasLeft = visibleCurves.hypoXirr || visibleCurves.baseXirr;
+      const hasRight = visibleCurves.surr || visibleCurves.death || visibleCurves.prem || visibleCurves.coupon;
+      for (let i = 0; i <= 5; i++) {
+        const r = i / 5;
+        const y = pad.top + plotH - r * plotH;
+        html += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`;
+        if (hasLeft) {
+          const v1 = minY1 + r * (maxY1 - minY1);
+          html += `<text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" fill="#475569" font-size="12">${v1.toFixed(1)}%</text>`;
+        }
+        if (hasRight) {
+          const v2 = r * maxY2;
+          html += `<text x="${W - pad.right + 10}" y="${y + 4}" text-anchor="start" fill="#64748b" font-size="12">${Math.round(v2)}萬</text>`;
+        }
+      }
+
+      // X 軸標籤
+      const step = series.length > 45 ? 5 : 3;
+      series.forEach((s, i) => {
+        if (i === 0 || i === series.length - 1 || i % step === 0) {
+          const lbl = (xAxisType === 'age' && (cfg.single || s.rA.age === s.rB.age)) ? `${s.rA.age}歲` : `第${s.yr}年`;
+          html += `<text x="${getX(i)}" y="${H - 14}" text-anchor="middle" fill="#64748b" font-size="12">${lbl}</text>`;
+        }
+      });
+
+      const drawRightLine = (getter, color, width, dash, opacity) => {
+        const d = series.map((s, i) => `${i === 0 ? 'M' : 'L'}${getX(i)},${getY2(getter(s) / 10000)}`).join(' ');
+        html += `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}" opacity="${opacity}" />`;
+      };
+      const drawLeftLine = (getter, color, width, dash) => {
+        let d = '', started = false;
+        series.forEach((s, i) => {
+          const v = getter(s);
+          if (v !== null) {
+            d += `${!started ? 'M' : 'L'}${getX(i)},${getY1(v)} `;
+            started = true;
+          }
+        });
+        if (d) html += `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ''} stroke-linecap="round" />`;
+      };
+
+      if (visibleCurves.prem) {
+        drawRightLine(s => s.rA.cumPrem, pA.color, 1.8, '8,3,2,3', 0.65);
+        if (!cfg.single) drawRightLine(s => s.rB.cumPrem, pB.color, 1.8, '8,3,2,3', 0.65);
+      }
+      if (visibleCurves.surr) {
+        drawRightLine(s => s.rA.surrTot, pA.color, 2.4, '2,3', 0.9);
+        if (!cfg.single) drawRightLine(s => s.rB.surrTot, pB.color, 2.4, '2,3', 0.9);
+      }
+      if (visibleCurves.death) {
+        drawRightLine(s => s.rA.deathTot, pA.color, 2.1, '7,4', 0.78);
+        if (!cfg.single) drawRightLine(s => s.rB.deathTot, pB.color, 2.1, '7,4', 0.78);
+      }
+      if (visibleCurves.coupon) {
+        drawRightLine(s => s.rA.cumCashAll, pA.color, 2.2, '4,2', 0.88);
+        if (!cfg.single) drawRightLine(s => s.rB.cumCashAll, pB.color, 2.2, '4,2', 0.88);
+      }
+      if (visibleCurves.baseXirr) {
+        drawLeftLine(s => s.rA.baseXirr, pA.color, 2.2, '5,3');
+        if (!cfg.single) drawLeftLine(s => s.rB.baseXirr, pB.color, 2.2, '5,3');
+      }
+      if (visibleCurves.hypoXirr) {
+        drawLeftLine(s => s.rA.hypoXirr, pA.color, 3.2, '');
+        if (!cfg.single) drawLeftLine(s => s.rB.hypoXirr, pB.color, 3.2, '');
+      }
+
+      // 游標垂直線與節點
+      const cur = series[activeIndex] || series[0];
+      const curX = getX(activeIndex);
+      html += isLocked
+        ? `<line x1="${curX}" y1="${pad.top}" x2="${curX}" y2="${pad.top + plotH}" stroke="#2563eb" stroke-width="2" />`
+        : `<line x1="${curX}" y1="${pad.top}" x2="${curX}" y2="${pad.top + plotH}" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,3" />`;
+
+      if (visibleCurves.hypoXirr) {
+        if (cur.rA.hypoXirr !== null) html += `<circle cx="${curX}" cy="${getY1(cur.rA.hypoXirr)}" r="5.5" fill="${pA.color}" stroke="#fff" stroke-width="2" />`;
+        if (!cfg.single && cur.rB.hypoXirr !== null) html += `<circle cx="${curX}" cy="${getY1(cur.rB.hypoXirr)}" r="5.5" fill="${pB.color}" stroke="#fff" stroke-width="2" />`;
+      }
+      if (visibleCurves.surr) {
+        html += `<circle cx="${curX}" cy="${getY2(cur.rA.surrTot / 10000)}" r="4.5" fill="#fff" stroke="${pA.color}" stroke-width="2.5" />`;
+        if (!cfg.single) html += `<circle cx="${curX}" cy="${getY2(cur.rB.surrTot / 10000)}" r="4.5" fill="#fff" stroke="${pB.color}" stroke-width="2.5" />`;
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function setupChartInteraction() {
+      const svg = document.getElementById('aualeChart');
+      const getIdx = clientX => {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((clientX - rect.left) / rect.width) * 960;
+        const series = getAlignedSeries();
+        const ratio = Math.max(0, Math.min(1, (relX - 62) / (960 - 62 - 74)));
+        return Math.round(ratio * (series.length - 1));
+      };
+      const onMove = clientX => {
+        if (isLocked) return;
+        const series = getAlignedSeries();
+        const idx = getIdx(clientX);
+        if (idx !== activeIndex) {
+          activeIndex = idx;
+          renderHudTable(series);
+          renderChart();
+        }
+      };
+      svg.addEventListener('mousemove', e => onMove(e.clientX));
+      svg.addEventListener('touchmove', e => { if (e.touches.length) onMove(e.touches[0].clientX); }, { passive: true });
+      svg.addEventListener('click', e => {
+        const series = getAlignedSeries();
+        activeIndex = getIdx(e.clientX);
+        isLocked = !isLocked;
+        svg.classList.toggle('cursor-pointer', isLocked);
+        svg.classList.toggle('cursor-crosshair', !isLocked);
+        showToast(isLocked ? '已鎖定垂直引導線，再次點擊圖表解鎖' : '已解除鎖定，恢復移動狀態');
+        renderHudTable(series);
+        renderChart();
+      });
+    }
+
+    function renderKpiCards() {
+      const cfg = MODE_CONFIG[currentMode];
+      const pA = getComputedPlan(cfg.planA);
+      const pB = getComputedPlan(cfg.planB);
+      const y20A = pA.rows[19], y20B = pB.rows[19];
+      const lastA = pA.rows[pA.rows.length - 1], lastB = pB.rows[pB.rows.length - 1];
+      const termA = pA.rows[pA.payYears - 1], termB = pB.rows[pB.payYears - 1];
+
+      if (cfg.single) {
+        document.getElementById('kpiCards').innerHTML = `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">繳費期滿（第${pA.payYears}年）假設值 XIRR</div>
+            <div class="mt-2 text-2xl font-black" style="color:${pA.color}">${fmtPct(termA.hypoXirr)}</div>
+            <div class="mt-1 text-xs text-slate-500">期滿解約金 US$ ${fmtNum(termA.surrTot)}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">第 20 年度假設值 XIRR</div>
+            <div class="mt-2 text-2xl font-black text-emerald-700">${fmtPct(y20A.hypoXirr)}</div>
+            <div class="mt-1 text-xs text-slate-500">確定值 XIRR（不含A.D）：${fmtPct(y20A.baseXirr)}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">110 歲滿期累計領回（還本+分享金）</div>
+            <div class="mt-2 text-2xl font-black text-slate-900">US$ ${fmtNum(lastA.cumCashAll)}</div>
+            <div class="mt-1 text-xs text-slate-500">總繳保費 US$ ${fmtNum(pA.annualPrem * pA.payYears)}</div>
+          </div>
+          <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-sm">
+            <div class="text-xs font-bold text-amber-800">方案精算摘要</div>
+            <p class="mt-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">${cfg.desc}</p>
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById('kpiCards').innerHTML = `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">繳費期滿假設值 XIRR（含A.C.D）</div>
+          <div class="mt-2 flex justify-between"><span class="text-xs font-semibold" style="color:${pA.color}">${pA.shortName}(第${pA.payYears}年)</span><span class="text-lg font-bold">${fmtPct(termA.hypoXirr)}</span></div>
+          <div class="mt-1 flex justify-between"><span class="text-xs font-semibold" style="color:${pB.color}">${pB.shortName}(第${pB.payYears}年)</span><span class="text-lg font-bold">${fmtPct(termB.hypoXirr)}</span></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">第 20 年度假設值 XIRR 比較</div>
+          <div class="mt-2 flex justify-between"><span class="text-xs font-semibold" style="color:${pA.color}">${pA.shortName}</span><span class="text-lg font-bold">${fmtPct(y20A.hypoXirr)}</span></div>
+          <div class="mt-1 flex justify-between"><span class="text-xs font-semibold" style="color:${pB.color}">${pB.shortName}</span><span class="text-lg font-bold">${fmtPct(y20B.hypoXirr)}</span></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">最高身故/完全失能保障（美元）</div>
+          <div class="mt-2 flex justify-between"><span class="text-xs font-semibold" style="color:${pA.color}">${pA.shortName}</span><span class="text-lg font-bold">${fmtNum(Math.max(...pA.rows.map(r => r.deathTot)))}</span></div>
+          <div class="mt-1 flex justify-between"><span class="text-xs font-semibold" style="color:${pB.color}">${pB.shortName}</span><span class="text-lg font-bold">${fmtNum(Math.max(...pB.rows.map(r => r.deathTot)))}</span></div>
+        </div>
+        <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-sm">
+          <div class="text-xs font-bold text-amber-800">核心比較觀察</div>
+          <p class="mt-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">${cfg.desc}</p>
+        </div>
+      `;
+    }
+
+    function renderProposalTable() {
+      const plan = getComputedPlan(currentTablePlanKey);
+      document.getElementById('tableSectionTitle').textContent = `利益彙整試算表（${plan.rows.length}保單年度全期數值）`;
+      document.getElementById('tableSummaryNote').textContent = `${plan.insured}｜${plan.productCode}（保額 ${plan.faceAmount}）｜折扣前 ${fmtNum(plan.preDiscountPrem)} 美元｜高保額折扣後 ${fmtNum(plan.highAmtPrem)} 美元｜轉帳1%折扣後 ${fmtNum(plan.annualPrem)} 美元｜單位：美元`;
+
+      const tbody = document.getElementById('proposalTableBody');
+      tbody.innerHTML = plan.rows.map(r => {
+        const aDisp = r.isCashA ? `${fmtNum(r.A)}@` : fmtNum(r.A);
+        return `
+          <tr class="hover:bg-amber-50/40 transition-colors">
+            <td class="py-1.5 px-1.5 text-center font-bold text-slate-900 border-r border-slate-200">${r.yr}</td>
+            <td class="py-1.5 px-1.5 text-center text-slate-700 border-r border-slate-200">${r.age}</td>
+            <td onclick="openCellFormula(event,'${plan.id}',${r.yr},'prem')" class="proposal-cell py-1.5 px-2 text-right font-bold text-rose-700 border-r border-slate-200 cursor-pointer" style="background-color:#fff1f2;">${fmtNum(r.cumPrem)}</td>
+            <td onclick="openCellFormula(event,'${plan.id}',${r.yr},'A')" class="proposal-cell py-1.5 px-2 text-right text-slate-800 border-r border-slate-200 cursor-pointer">${aDisp}</td>
+            <td class="py-1.5 px-2 text-center text-slate-400 border-r border-slate-200">─</td>
+            <td class="py-1.5 px-2 text-right text-slate-700 border-r border-slate-200">${r.incr > 0 ? fmtNum(r.incr) : '─'}</td>
+            <td onclick="openCellFormula(event,'${plan.id}',${r.yr},'C')" class="proposal-cell py-1.5 px-2 text-right text-slate-800 border-r border-slate-200 cursor-pointer">${r.C > 0 ? fmtNum(r.C) : '─'}</td>
+            <td class="py-1.5 px-2 text-right text-slate-700 border-r border-slate-200">${r.D > 0 ? fmtNum(r.D) : '─'}</td>
+            <td class="py-1.5 px-2 text-right font-semibold text-slate-900 border-r border-slate-200" style="background-color:#f0f9ff;">${r.cumCD > 0 ? fmtNum(r.cumCD) : '─'}</td>
+            <td class="py-1.5 px-2 text-right text-slate-800 border-r border-slate-200">${fmtNum(r.E)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-700 border-r border-slate-200">${r.F > 0 ? fmtNum(r.F) : '─'}</td>
+            <td onclick="openCellFormula(event,'${plan.id}',${r.yr},'death')" class="proposal-cell py-1.5 px-2 text-right font-bold text-blue-700 border-r border-slate-200 cursor-pointer" style="background-color:#f0f9ff;">${fmtNum(r.deathTot)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-800 border-r border-slate-200">${fmtNum(r.G)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-700 border-r border-slate-200">${r.H > 0 ? fmtNum(r.H) : '─'}</td>
+            <td onclick="openCellFormula(event,'${plan.id}',${r.yr},'surr')" class="proposal-cell py-1.5 px-2 text-right font-bold text-emerald-700 border-r border-slate-300 cursor-pointer" style="background-color:#f0fdf4;">${fmtNum(r.surrTot)}</td>
+            <td onclick="openCellFormula(event,'${plan.id}',${r.yr},'repay')" class="proposal-cell py-1.5 px-2 text-right font-bold text-amber-900 border-r border-slate-200 cursor-pointer" style="background-color:#fffbeb; border-left:2px solid #8b5cf6;">${r.annualRepay > 0 ? fmtNum(r.annualRepay) : '─'}</td>
+            <td class="py-1.5 px-2 text-center font-bold text-slate-700 border-r border-slate-200" style="background-color:#fefce8;">${r.annualRepay > 0 ? r.repayPremRatio.toFixed(2) + '%' : '─'}</td>
+            <td onclick="openCellFormula(event,'${plan.id}',${r.yr},'baseXirr')" class="proposal-cell py-1.5 px-2 text-right font-black border-r border-slate-200 cursor-pointer ${r.baseXirr !== null && r.baseXirr < 0 ? 'text-red-600' : 'text-amber-900'}" style="background-color:#fef3c7;">${r.baseXirr === null ? '─' : r.baseXirr.toFixed(2) + '%'}</td>
+            <td onclick="openCellFormula(event,'${plan.id}',${r.yr},'hypoXirr')" class="proposal-cell py-1.5 px-2 text-right font-black cursor-pointer ${r.hypoXirr !== null && r.hypoXirr < 0 ? 'text-red-600' : 'text-indigo-900'}" style="background-color:#ede9fe;">${r.hypoXirr === null ? '─' : r.hypoXirr.toFixed(2) + '%'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 隱藏式詳細計算式卡片（點擊數值開啟，點擊卡片任一處關閉，可拖曳）
+    function openCellFormula(e, planId, yr, col) {
+      e.stopPropagation();
+      const plan = getComputedPlan(planId);
+      const r = plan.rows[yr - 1];
+      if (!r) return;
+
+      const card = document.getElementById('proposalFormulaCard');
+      const titleEl = document.getElementById('proposalFormulaTitle');
+      const bodyEl = document.getElementById('proposalFormulaBody');
+
+      titleEl.textContent = `【${plan.name}】第 ${yr} 保單年度（${r.age}歲）詳細計算式`;
+      let content = '';
+      if (col === 'prem') {
+        content = `<div><strong>累積保險費（折扣後）</strong></div><div class="p-2.5 bg-amber-100/70 rounded-lg font-mono">年繳保費 ${fmtNum(plan.annualPrem)} × ${Math.min(yr, plan.payYears)} 年 ＝ <strong>US$ ${fmtNum(r.cumPrem)}</strong></div>`;
+      } else if (col === 'A') {
+        content = `<div><strong>當年度增值回饋分享金 (A)</strong></div><div class="p-2.5 bg-amber-100/70 rounded-lg font-mono">${r.isCashA ? `第 6 年起現金給付，目前調幅 ${shareRatioPct}% → US$ <strong>${fmtNum(r.A)}@</strong>` : `前 5 年購買增額繳清保額 → US$ <strong>${fmtNum(r.A)}</strong>`}</div>`;
+      } else if (col === 'C' || col === 'repay') {
+        content = `<div><strong>當年度每年還本合計 (A+C+D)</strong></div><div class="p-2.5 bg-amber-100/70 rounded-lg font-mono">分享金現金(A): ${fmtNum(r.isCashA ? r.A : 0)} ＋ 基本還本(C): ${fmtNum(r.C)} ＋ 增額還本(D): ${fmtNum(r.D)} ＝ <strong>US$ ${fmtNum(r.annualRepay)}</strong><br/>還本/累積保費 ＝ ${r.repayPremRatio.toFixed(2)}%</div>`;
+      } else if (col === 'death') {
+        content = `<div><strong>身故／完全失能給付合計 (A+E+F)</strong></div><div class="p-2.5 bg-amber-100/70 rounded-lg font-mono">A(${fmtNum(r.A)}) ＋ E(${fmtNum(r.E)}) ＋ F(${fmtNum(r.F)}) ＝ <strong>US$ ${fmtNum(r.deathTot)}</strong></div>`;
+      } else if (col === 'surr') {
+        const pct = ((r.surrTot / r.cumPrem) * 100).toFixed(1);
+        content = `<div><strong>終止契約領取金額合計 (A+G+H)</strong></div><div class="p-2.5 bg-amber-100/70 rounded-lg font-mono">A(${fmtNum(r.A)}) ＋ G(${fmtNum(r.G)}) ＋ H(${fmtNum(r.H)}) ＝ <strong>US$ ${fmtNum(r.surrTot)}</strong><br/>保本率（解約金／累積保費）＝ <strong>${pct}%</strong></div>`;
+      } else {
+        content = `<div><strong>第 ${yr} 保單年度末解約 XIRR 精算</strong></div><div class="p-2.5 bg-amber-100/70 rounded-lg font-mono">確定值 XIRR（僅基本保額 C 與 G）：<strong>${fmtPct(r.baseXirr)}</strong><br/>假設值 XIRR（含 A+C+D 與 G+H，分享金調幅 ${shareRatioPct}%）：<strong>${fmtPct(r.hypoXirr)}</strong></div>`;
+      }
+      bodyEl.innerHTML = content;
+      card.style.display = 'block';
+      const w = card.offsetWidth || 460;
+      const h = card.offsetHeight || 220;
+      card.style.left = Math.max(12, Math.min(window.innerWidth - w - 12, e.clientX - w / 2)) + 'px';
+      card.style.top = Math.max(12, Math.min(window.innerHeight - h - 12, e.clientY + 14)) + 'px';
+    }
+
+    function closeFormulaCard(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('proposalFormulaCard').style.display = 'none';
+    }
+
+    (function initDraggableCard() {
+      const card = document.getElementById('proposalFormulaCard');
+      const header = document.getElementById('proposalFormulaHeader');
+      let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      header.addEventListener('mousedown', e => {
+        dragging = true; moved = false;
+        sx = e.clientX; sy = e.clientY;
+        ox = card.offsetLeft; oy = card.offsetTop;
+      });
+      window.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+        card.style.left = (ox + dx) + 'px';
+        card.style.top = (oy + dy) + 'px';
+      });
+      window.addEventListener('mouseup', () => { dragging = false; });
+      card.addEventListener('click', () => { if (!moved) card.style.display = 'none'; });
+    })();
+
+    function copySummaryText() {
+      const series = getAlignedSeries();
+      const item = series[activeIndex] || series[0];
+      const cfg = MODE_CONFIG[currentMode];
+      const pA = getComputedPlan(cfg.planA);
+      const pB = getComputedPlan(cfg.planB);
+      const text = `【美元 6AUALE 利變還本險分析｜分享金調幅 ${shareRatioPct}%】\n` +
+        `第 ${item.yr} 保單年度\n` +
+        `1. ${pA.name}：假設XIRR ${fmtPct(item.rA.hypoXirr)}｜確定XIRR ${fmtPct(item.rA.baseXirr)}｜解約金 US$${fmtNum(item.rA.surrTot)}｜累計領回 US$${fmtNum(item.rA.cumCashAll)}\n` +
+        (cfg.single ? '' : `2. ${pB.name}：假設XIRR ${fmtPct(item.rB.hypoXirr)}｜確定XIRR ${fmtPct(item.rB.baseXirr)}｜解約金 US$${fmtNum(item.rB.surrTot)}｜累計領回 US$${fmtNum(item.rB.cumCashAll)}\n`);
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('已複製美元 6AUALE 比較摘要至剪貼簿！');
+    }
+
+    function renderAll() {
+      const series = getAlignedSeries();
+      if (activeIndex >= series.length) activeIndex = series.length - 1;
+      renderHudTable(series);
+      renderChart();
+      renderKpiCards();
+      renderProposalTable();
+    }
+
+    // =========================================================================
+    // 外掛併入之台幣 ALE 商品分析引擎
+    // =========================================================================
+    const ALE_RAW = {
+      f30_10: {
+        id: 'f30_10', name: '台幣ALE 30歲-10年期', shortName: '30歲-10ALE', startAge: 30, payYears: 10, annualPrem: 412200, color: '#2563eb',
+        cv: [272000,637200,1029800,1450800,1902000,2385000,2901400,3453000,4041200,4668600,4650400,4631800,4612600,4593200,4573400,4553200,4532800,4511800,4490200,4468400,4446000,4423000,4399600,4375600,4351200,4326400,4301000,4274800,4248000,4220400,4192200,4163600,4134600,4105600,4076800,4048200,4019800,3991600,3963000,3934200,3904800,3875200,3845200,3815200,3785200,3755400,3726000,3696800,3668200,3640200,3612400,3585400,3559200,3533400,3508400,3484200,3460800,3438400,3416600,3395800,3375800,3356400,3338000,3320200,3303000,3285800,3268400,3249600,3228000,3200000]
+      },
+      f30_20: {
+        id: 'f30_20', name: '台幣ALE 30歲-20年期', shortName: '30歲-20ALE', startAge: 30, payYears: 20, annualPrem: 174400, color: '#059669',
+        cv: [56800,208200,370400,544600,731200,930800,1144200,1372000,1615000,1873400,2117000,2370400,2634000,2908400,3194400,3492200,3802600,4126400,4464200,4817000,4805200,4793200,4781000,4768400,4755800,4742600,4729400,4715600,4701600,4687200,4672400,4657400,4642200,4627000,4612000,4597000,4582200,4567400,4552400,4537400,4522000,4506600,4490800,4475200,4459400,4443800,4428400,4413200,4398400,4383600,4369200,4355200,4341400,4328000,4315000,4302400,4290400,4278800,4267600,4257000,4246800,4237400,4228400,4220200,4212800,4206200,4201000,4197400,4196400,4200000]
+      },
+      f50_10: {
+        id: 'f50_10', name: '台幣ALE 50歲-10年期', shortName: '50歲-10ALE', startAge: 50, payYears: 10, annualPrem: 391200, color: '#7c3aed',
+        cv: [230800,557400,909400,1287800,1694200,2130800,2599400,3102400,3642000,4220400,4192200,4163600,4134600,4105600,4076800,4048200,4019800,3991600,3963000,3934200,3904800,3875200,3845200,3815200,3785200,3755400,3726000,3696800,3668200,3640200,3612400,3585400,3559200,3533400,3508400,3484200,3460800,3438400,3416600,3395800,3375800,3356400,3338000,3320200,3303000,3285800,3268400,3249600,3228000,3200000]
+      },
+      f50_20: {
+        id: 'f50_20', name: '台幣ALE 50歲-20年期', shortName: '50歲-20ALE', startAge: 50, payYears: 20, annualPrem: 177600, color: '#ea580c',
+        cv: [43400,185200,337400,500200,674000,859800,1058000,1269800,1495600,1736200,1963400,2200200,2447000,2704200,2973000,3254400,3549800,3861000,4189600,4537400,4522000,4506600,4490800,4475200,4459400,4443800,4428400,4413200,4398400,4383600,4369200,4355200,4341400,4328000,4315000,4302400,4290400,4278800,4267600,4257000,4246800,4237400,4228400,4220200,4212800,4206200,4201000,4197400,4196400,4200000]
+      }
+    };
+
+    const ALE_PLANS = {};
+    function buildAlePlanRows(p) {
+      const rows = [];
+      let cumCoupon = 0;
+      for (let yr = 1; yr <= p.cv.length; yr++) {
+        const age = p.startAge + yr - 1;
+        const cv = p.cv[yr - 1];
+        const coupon = yr > p.payYears ? 200000 : 0;
+        cumCoupon += coupon;
+        const cumPrem = Math.min(yr, p.payYears) * p.annualPrem;
+        const lifeWan = yr <= p.payYears ? (200 + yr * 10) : (200 + p.payYears * 10);
+        let xirr = null;
+        if (yr >= p.payYears) {
+          const cf = new Array(yr + 1).fill(0);
+          for (let t = 0; t < p.payYears; t++) cf[t] -= p.annualPrem;
+          for (let t = p.payYears + 1; t <= yr; t++) cf[t] += 200000;
+          cf[yr] += cv;
+          xirr = computeIRR(cf);
+        }
+        rows.push({ yr, age, cv, coupon, cumCoupon, cumPrem, lifeWan, xirr });
+      }
+      return rows;
+    }
+    Object.keys(ALE_RAW).forEach(k => {
+      ALE_PLANS[k] = { ...ALE_RAW[k], rows: buildAlePlanRows(ALE_RAW[k]) };
+    });
+
+    let aleCurrentMode = 'age30';
+    let aleXAxisType = 'age';
+    let alePostTermOnly = false;
+    let aleShowXirr = true, aleShowCv = true, aleShowLife = true, aleShowPrem = true, aleShowCoupon = true;
+    let aleMilestoneOnly = false;
+    let aleActiveIndex = 0;
+    let aleIsLocked = false;
+
+    const ALE_MODE_CONFIG = {
+      age30: { planA: 'f30_10', planB: 'f30_20', single: false, defaultXAxis: 'age', crossoverYr: 27, label: '保險年齡 56 歲（第 27 年）黃金交叉：20年期 3.42% 超越 10年期 3.41%' },
+      age50: { planA: 'f50_10', planB: 'f50_20', single: false, defaultXAxis: 'age', crossoverYr: 33, label: '保險年齡 82 歲（第 33 年）黃金交叉：20年期 3.33% 超越 10年期 3.32%' },
+      term10: { planA: 'f30_10', planB: 'f50_10', single: false, defaultXAxis: 'yr', crossoverYr: null, label: '同為 10年期繳費：30歲投保各年度解約 XIRR 均領先 50歲投保' },
+      term20: { planA: 'f30_20', planB: 'f50_20', single: false, defaultXAxis: 'yr', crossoverYr: null, label: '同為 20年期繳費：30歲投保期滿即達 2.99%（領先 50歲 2.31%）' },
+      only30_10: { planA: 'f30_10', planB: 'f30_10', single: true, defaultXAxis: 'age', crossoverYr: null, label: '僅看30歲（10年期）：年繳 412,200 元，第11年起年領 20 萬至 99 歲' },
+      only30_20: { planA: 'f30_20', planB: 'f30_20', single: true, defaultXAxis: 'age', crossoverYr: null, label: '僅看30歲（20年期）：年繳 174,400 元，第21年起年領 20 萬至 99 歲' },
+      only50_10: { planA: 'f50_10', planB: 'f50_10', single: true, defaultXAxis: 'age', crossoverYr: null, label: '僅看50歲（10年期）：年繳 391,200 元，第11年起年領 20 萬至 99 歲' },
+      only50_20: { planA: 'f50_20', planB: 'f50_20', single: true, defaultXAxis: 'age', crossoverYr: null, label: '僅看50歲（20年期）：年繳 177,600 元，第21年起年領 20 萬至 99 歲' }
+    };
+
+    function aleGetAlignedSeries() {
+      const cfg = ALE_MODE_CONFIG[aleCurrentMode];
+      const pA = ALE_PLANS[cfg.planA], pB = ALE_PLANS[cfg.planB];
+      const maxYr = cfg.single ? pA.rows.length : Math.min(pA.rows.length, pB.rows.length);
+      const startYr = alePostTermOnly ? 10 : 1;
+      const list = [];
+      for (let yr = startYr; yr <= maxYr; yr++) {
+        list.push({ yr, ageA: pA.rows[yr - 1].age, ageB: pB.rows[yr - 1].age, rA: pA.rows[yr - 1], rB: pB.rows[yr - 1], isCrossover: cfg.crossoverYr === yr });
+      }
+      return list;
+    }
+
+    document.querySelectorAll('#aleModeTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#aleModeTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        aleCurrentMode = btn.dataset.mode;
+        aleXAxisType = ALE_MODE_CONFIG[aleCurrentMode].defaultXAxis;
+        document.getElementById('aleToggleXAxisBtn').textContent = `橫軸：${aleXAxisType === 'age' ? '保險年齡' : '保單年度'}`;
+        aleIsLocked = false;
+        const series = aleGetAlignedSeries();
+        const cIdx = series.findIndex(s => s.isCrossover);
+        aleActiveIndex = cIdx >= 0 ? cIdx : 0;
+        aleRenderAll();
+      });
+    });
+
+    function aleToggleXAxis() {
+      aleXAxisType = aleXAxisType === 'age' ? 'yr' : 'age';
+      document.getElementById('aleToggleXAxisBtn').textContent = `橫軸：${aleXAxisType === 'age' ? '保險年齡' : '保單年度'}`;
+      aleRenderAll();
+    }
+    function aleToggleRange() {
+      alePostTermOnly = !alePostTermOnly;
+      document.getElementById('aleToggleRangeBtn').textContent = `範圍：${alePostTermOnly ? '期滿後 (第10年起)' : '全年度 (第1年起)'}`;
+      aleIsLocked = false;
+      aleActiveIndex = 0;
+      aleRenderAll();
+    }
+    function aleUpdateCurveBtn(btnId, isVisible, name) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.classList.toggle('line-through', !isVisible);
+      const tip = isVisible ? `目前顯示中：點擊可隱藏「${name}」` : `目前已隱藏（刪除線）：點擊可恢復顯示「${name}」`;
+      btn.setAttribute('data-tip', tip);
+      btn.setAttribute('title', tip);
+    }
+    function aleToggleCurve(key) {
+      if (key === 'xirr') { aleShowXirr = !aleShowXirr; aleUpdateCurveBtn('aleToggleXirrBtn', aleShowXirr, '解約 XIRR 曲線'); }
+      if (key === 'cv') { aleShowCv = !aleShowCv; aleUpdateCurveBtn('aleToggleCvBtn', aleShowCv, '保單價值曲線'); }
+      if (key === 'life') { aleShowLife = !aleShowLife; aleUpdateCurveBtn('aleToggleLifeBtn', aleShowLife, '壽險保障曲線'); }
+      if (key === 'prem') { aleShowPrem = !aleShowPrem; aleUpdateCurveBtn('aleTogglePremBtn', aleShowPrem, '累積已繳保費曲線'); }
+      if (key === 'coupon') { aleShowCoupon = !aleShowCoupon; aleUpdateCurveBtn('aleToggleCouponBtn', aleShowCoupon, '還本累積曲線'); }
+      aleRenderChart();
+    }
+    function aleUpdateChartZoom(val) {
+      const z = Math.max(50, Math.min(120, Number(val) || 100));
+      document.getElementById('aleChartZoomSlider').value = z;
+      document.getElementById('aleChartZoomLabel').textContent = `${z}%`;
+      document.getElementById('aleChartZoomInner').style.width = `${z}%`;
+    }
+    function aleToggleMilestoneOnly() {
+      aleMilestoneOnly = !aleMilestoneOnly;
+      const btn = document.getElementById('aleMilestoneFilterBtn');
+      btn.textContent = aleMilestoneOnly ? '顯示全部年度' : '僅看關鍵節點';
+      btn.classList.toggle('bg-blue-600', aleMilestoneOnly);
+      btn.classList.toggle('text-white', aleMilestoneOnly);
+      aleRenderDetailTable();
+    }
+
+    function aleRenderHudTable(series) {
+      const item = series[aleActiveIndex] || series[0];
+      const cfg = ALE_MODE_CONFIG[aleCurrentMode];
+      const pA = ALE_PLANS[cfg.planA], pB = ALE_PLANS[cfg.planB];
+      const { rA, rB, yr, isCrossover } = item;
+
+      document.getElementById('aleHudBadge').textContent = (cfg.single || aleCurrentMode === 'age30' || aleCurrentMode === 'age50')
+        ? `保險年齡 ${rA.age} 歲（第 ${yr} 保單年度）`
+        : `第 ${yr} 保單年度（30歲組 ${rA.age}歲 / 50歲組 ${rB.age}歲）`;
+      document.getElementById('aleHudCrossoverTag').classList.toggle('hidden', !isCrossover);
+      document.getElementById('aleHudLockTag').classList.toggle('hidden', !aleIsLocked);
+
+      const tbody = document.getElementById('aleHudTableBody');
+      if (cfg.single) {
+        const net = rA.cv + rA.cumCoupon - rA.cumPrem;
+        tbody.innerHTML = `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-semibold text-slate-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${pA.color}"></span>${pA.name}</td>
+            <td class="py-2.5 px-3 text-center">${getStageBadge(yr, pA.payYears)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-base" style="color:${rA.xirr === null ? '#64748b' : pA.color}">${fmtPct(rA.xirr)}</td>
+            <td class="py-2.5 px-3 text-right text-rose-700 font-medium">${fmtNum(rA.cumPrem)} 元</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${fmtNum(rA.cv)} 元</td>
+            <td class="py-2.5 px-3 text-right font-medium text-slate-800">${fmtNum(rA.lifeWan)} 萬元</td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${(rA.cumCoupon / 10000).toFixed(1)} 萬元</td>
+          </tr>
+          <tr class="bg-slate-100/80 font-semibold text-slate-800">
+            <td colspan="3" class="py-2 px-3 text-xs text-slate-600">累計總利益（保單價值 ＋ 累計領回 − 累積已繳保費）</td>
+            <td colspan="4" class="py-2 px-3 text-right ${getDiffColorClass(net)}">${fmtDiff(net, ' 元')}</td>
+          </tr>
+        `;
+        return;
+      }
+
+      const dX = (rA.xirr !== null && rB.xirr !== null) ? Number((rA.xirr - rB.xirr).toFixed(4)) : null;
+      const dP = rA.cumPrem - rB.cumPrem, dC = rA.cv - rB.cv, dL = rA.lifeWan - rB.lifeWan;
+      const dCp = Number(((rA.cumCoupon - rB.cumCoupon) / 10000).toFixed(1));
+      tbody.innerHTML = `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-semibold text-slate-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${pA.color}"></span>${pA.name}</td>
+          <td class="py-2.5 px-3 text-center">${getStageBadge(yr, pA.payYears)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-base" style="color:${rA.xirr === null ? '#64748b' : pA.color}">${fmtPct(rA.xirr)}</td>
+          <td class="py-2.5 px-3 text-right text-rose-700 font-medium">${fmtNum(rA.cumPrem)} 元</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${fmtNum(rA.cv)} 元</td>
+          <td class="py-2.5 px-3 text-right font-medium text-slate-800">${fmtNum(rA.lifeWan)} 萬元</td>
+          <td class="py-2.5 px-3 text-right text-slate-600">${(rA.cumCoupon / 10000).toFixed(1)} 萬元</td>
+        </tr>
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-semibold text-slate-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${pB.color}"></span>${pB.name}</td>
+          <td class="py-2.5 px-3 text-center">${getStageBadge(yr, pB.payYears)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-base" style="color:${rB.xirr === null ? '#64748b' : pB.color}">${fmtPct(rB.xirr)}</td>
+          <td class="py-2.5 px-3 text-right text-rose-700 font-medium">${fmtNum(rB.cumPrem)} 元</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${fmtNum(rB.cv)} 元</td>
+          <td class="py-2.5 px-3 text-right font-medium text-slate-800">${fmtNum(rB.lifeWan)} 萬元</td>
+          <td class="py-2.5 px-3 text-right text-slate-600">${(rB.cumCoupon / 10000).toFixed(1)} 萬元</td>
+        </tr>
+        <tr class="bg-slate-100/80 font-semibold text-slate-800">
+          <td colspan="2" class="py-2 px-3 text-xs text-slate-600">差異（${pA.shortName} − ${pB.shortName}）</td>
+          <td class="py-2 px-3 text-right ${getDiffColorClass(dX)}">${fmtPctDiff(rA.xirr, rB.xirr)}</td>
+          <td class="py-2 px-3 text-right ${getDiffColorClass(dP)}">${fmtDiff(dP, ' 元')}</td>
+          <td class="py-2 px-3 text-right ${getDiffColorClass(dC)}">${fmtDiff(dC, ' 元')}</td>
+          <td class="py-2 px-3 text-right ${getDiffColorClass(dL)}">${fmtDiff(dL, ' 萬元')}</td>
+          <td class="py-2 px-3 text-right ${getDiffColorClass(dCp)}">${dCp > 0 ? '+' : ''}${dCp.toFixed(1)} 萬元</td>
+        </tr>
+      `;
+    }
+
+    function aleRenderChart() {
+      const svg = document.getElementById('aleXirrChart');
+      const series = aleGetAlignedSeries();
+      const cfg = ALE_MODE_CONFIG[aleCurrentMode];
+      const pA = ALE_PLANS[cfg.planA], pB = ALE_PLANS[cfg.planB];
+
+      document.getElementById('aleChartPlanLegend').innerHTML = cfg.single
+        ? `<span class="inline-flex items-center gap-1.5" style="color:${pA.color}"><span class="w-3 h-1.5 rounded-sm inline-block" style="background:${pA.color}"></span>${pA.name}</span>`
+        : `<span class="inline-flex items-center gap-1.5" style="color:${pA.color}"><span class="w-3 h-1.5 rounded-sm inline-block" style="background:${pA.color}"></span>${pA.name}</span>
+           <span class="inline-flex items-center gap-1.5" style="color:${pB.color}"><span class="w-3 h-1.5 rounded-sm inline-block" style="background:${pB.color}"></span>${pB.name}</span>`;
+
+      const W = 960, H = 440, pad = { top: 36, right: 72, bottom: 46, left: 62 };
+      const plotW = W - pad.left - pad.right, plotH = H - pad.top - pad.bottom;
+
+      let allX = [];
+      series.forEach(s => { if (s.rA.xirr !== null) allX.push(s.rA.xirr); if (!cfg.single && s.rB.xirr !== null) allX.push(s.rB.xirr); });
+      const minY1 = Math.max(0, Math.floor((Math.min(...allX) - 0.3) * 2) / 2);
+      const maxY1 = Math.ceil((Math.max(...allX) + 0.25) * 2) / 2;
+
+      let maxR = 500;
+      if (aleShowCoupon) series.forEach(s => { maxR = Math.max(maxR, s.rA.cumCoupon / 10000, cfg.single ? 0 : s.rB.cumCoupon / 10000); });
+      const maxY2 = Math.ceil(maxR / 250) * 250;
+
+      const getX = i => pad.left + (i / Math.max(1, series.length - 1)) * plotW;
+      const getY1 = v => pad.top + plotH - ((v - minY1) / (maxY1 - minY1)) * plotH;
+      const getY2 = v => pad.top + plotH - (v / maxY2) * plotH;
+
+      let html = '';
+      if (!alePostTermOnly) {
+        const i10 = series.findIndex(s => s.yr === 10), i20 = series.findIndex(s => s.yr === 20);
+        const maxPay = cfg.single ? pA.payYears : Math.max(pA.payYears, pB.payYears);
+        if (i10 >= 0) {
+          const x10 = getX(i10);
+          html += `<rect x="${pad.left}" y="${pad.top}" width="${x10 - pad.left}" height="${plotH}" fill="#fef3c7" opacity="0.42" />`;
+          html += `<line x1="${x10}" y1="${pad.top}" x2="${x10}" y2="${pad.top + plotH}" stroke="#d97706" stroke-width="1" stroke-dasharray="4,3" />`;
+          html += `<text x="${(pad.left + x10) / 2}" y="${pad.top + 16}" text-anchor="middle" fill="#b45309" font-size="11" font-weight="bold">第1~10年 繳費期間</text>`;
+        }
+        if (maxPay === 20 && i20 >= 0 && i10 >= 0) {
+          const x10 = getX(i10), x20 = getX(i20);
+          html += `<rect x="${x10}" y="${pad.top}" width="${x20 - x10}" height="${plotH}" fill="#e0f2fe" opacity="0.45" />`;
+          html += `<line x1="${x20}" y1="${pad.top}" x2="${x20}" y2="${pad.top + plotH}" stroke="#0284c7" stroke-width="1" stroke-dasharray="4,3" />`;
+          html += `<text x="${(x10 + x20) / 2}" y="${pad.top + 16}" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="bold">20年期續繳期間</text>`;
+        }
+      }
+
+      const hasR = aleShowCv || aleShowLife || aleShowPrem || aleShowCoupon;
+      for (let i = 0; i <= 5; i++) {
+        const r = i / 5, y = pad.top + plotH - r * plotH;
+        html += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`;
+        if (aleShowXirr) html += `<text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" fill="#475569" font-size="12">${(minY1 + r * (maxY1 - minY1)).toFixed(1)}%</text>`;
+        if (hasR) html += `<text x="${W - pad.right + 10}" y="${y + 4}" text-anchor="start" fill="#64748b" font-size="12">${Math.round(r * maxY2)}萬</text>`;
+      }
+
+      const step = series.length > 45 ? 5 : 4;
+      series.forEach((s, i) => {
+        if (i === 0 || i === series.length - 1 || i % step === 0) {
+          const lbl = (aleXAxisType === 'age' && (cfg.single || aleCurrentMode === 'age30' || aleCurrentMode === 'age50')) ? `${s.ageA}歲` : `第${s.yr}年`;
+          html += `<text x="${getX(i)}" y="${H - 14}" text-anchor="middle" fill="#64748b" font-size="12">${lbl}</text>`;
+        }
+      });
+
+      const drawR = (fn, color, w, dash, op) => {
+        html += `<path d="${series.map((s, i) => `${i === 0 ? 'M' : 'L'}${getX(i)},${getY2(fn(s))}`).join(' ')}" fill="none" stroke="${color}" stroke-width="${w}" stroke-dasharray="${dash}" opacity="${op}" />`;
+      };
+      if (aleShowPrem) { drawR(s => s.rA.cumPrem / 10000, pA.color, 1.8, '8,3,2,3', 0.65); if (!cfg.single) drawR(s => s.rB.cumPrem / 10000, pB.color, 1.8, '8,3,2,3', 0.65); }
+      if (aleShowCv) { drawR(s => s.rA.cv / 10000, pA.color, 2.4, '2,3', 0.9); if (!cfg.single) drawR(s => s.rB.cv / 10000, pB.color, 2.4, '2,3', 0.9); }
+      if (aleShowLife) { drawR(s => s.rA.lifeWan, pA.color, 2.2, '7,4', 0.78); if (!cfg.single) drawR(s => s.rB.lifeWan, pB.color, 2.2, '7,4', 0.78); }
+      if (aleShowCoupon) { drawR(s => s.rA.cumCoupon / 10000, pA.color, 2.2, '4,2', 0.88); if (!cfg.single) drawR(s => s.rB.cumCoupon / 10000, pB.color, 2.2, '4,2', 0.88); }
+
+      if (aleShowXirr) {
+        const buildL = fn => {
+          let d = '', st = false;
+          series.forEach((s, i) => { const v = fn(s); if (v !== null) { d += `${!st ? 'M' : 'L'}${getX(i)},${getY1(v)} `; st = true; } });
+          return d;
+        };
+        html += `<path d="${buildL(s => s.rA.xirr)}" fill="none" stroke="${pA.color}" stroke-width="3.2" stroke-linecap="round" />`;
+        if (!cfg.single) html += `<path d="${buildL(s => s.rB.xirr)}" fill="none" stroke="${pB.color}" stroke-width="3.2" stroke-linecap="round" />`;
+        const cIdx = series.findIndex(s => s.isCrossover);
+        if (cIdx >= 0) {
+          const cx = getX(cIdx), cy = getY1(series[cIdx].rB.xirr);
+          html += `<circle cx="${cx}" cy="${cy}" r="7" fill="#f59e0b" stroke="#fff" stroke-width="2" />`;
+          html += `<text x="${cx}" y="${cy - 13}" text-anchor="middle" fill="#b45309" font-size="12" font-weight="bold">★ 黃金交叉</text>`;
+        }
+      }
+
+      const cur = series[aleActiveIndex] || series[0];
+      const curX = getX(aleActiveIndex);
+      html += aleIsLocked
+        ? `<line x1="${curX}" y1="${pad.top}" x2="${curX}" y2="${pad.top + plotH}" stroke="#2563eb" stroke-width="2" />`
+        : `<line x1="${curX}" y1="${pad.top}" x2="${curX}" y2="${pad.top + plotH}" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,3" />`;
+      if (aleShowXirr) {
+        if (cur.rA.xirr !== null) html += `<circle cx="${curX}" cy="${getY1(cur.rA.xirr)}" r="5.5" fill="${pA.color}" stroke="#fff" stroke-width="2" />`;
+        if (!cfg.single && cur.rB.xirr !== null) html += `<circle cx="${curX}" cy="${getY1(cur.rB.xirr)}" r="5.5" fill="${pB.color}" stroke="#fff" stroke-width="2" />`;
+      }
+      svg.innerHTML = html;
+    }
+
+    function aleSetupChartInteraction() {
+      const svg = document.getElementById('aleXirrChart');
+      const getIdx = cx => {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((cx - rect.left) / rect.width) * 960;
+        const series = aleGetAlignedSeries();
+        const ratio = Math.max(0, Math.min(1, (relX - 62) / (960 - 62 - 72)));
+        return Math.round(ratio * (series.length - 1));
+      };
+      const onMove = cx => {
+        if (aleIsLocked) return;
+        const series = aleGetAlignedSeries();
+        const idx = getIdx(cx);
+        if (idx !== aleActiveIndex) { aleActiveIndex = idx; aleRenderHudTable(series); aleRenderChart(); }
+      };
+      svg.addEventListener('mousemove', e => onMove(e.clientX));
+      svg.addEventListener('touchmove', e => { if (e.touches.length) onMove(e.touches[0].clientX); }, { passive: true });
+      svg.addEventListener('click', e => {
+        const series = aleGetAlignedSeries();
+        aleActiveIndex = getIdx(e.clientX);
+        aleIsLocked = !aleIsLocked;
+        svg.classList.toggle('cursor-pointer', aleIsLocked);
+        svg.classList.toggle('cursor-crosshair', !aleIsLocked);
+        showToast(aleIsLocked ? '已鎖定垂直引導線，再次點擊圖表解鎖' : '已解除鎖定，恢復移動狀態');
+        aleRenderHudTable(series);
+        aleRenderChart();
+      });
+    }
+
+    function aleRenderKpiCards() {
+      const cfg = ALE_MODE_CONFIG[aleCurrentMode];
+      const pA = ALE_PLANS[cfg.planA], pB = ALE_PLANS[cfg.planB];
+      const termA = pA.rows[pA.payYears - 1], termB = pB.rows[pB.payYears - 1];
+      const lastA = pA.rows[pA.rows.length - 1], lastB = pB.rows[pB.rows.length - 1];
+      document.getElementById('aleKpiCards').innerHTML = cfg.single
+        ? `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">期滿解約 XIRR</div><div class="mt-2 text-xl font-bold" style="color:${pA.color}">${termA.xirr.toFixed(2)}%</div></div>
+           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">99 歲滿期 XIRR</div><div class="mt-2 text-xl font-bold text-slate-900">${lastA.xirr.toFixed(2)}%</div></div>
+           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">累計領回還本金</div><div class="mt-2 text-xl font-bold text-emerald-700">${(lastA.cumCoupon / 10000).toFixed(0)} 萬元</div></div>
+           <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-sm"><div class="text-xs font-bold text-amber-800">方案特色</div><p class="mt-1.5 text-xs text-slate-700">${cfg.label}</p></div>`
+        : `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">繳費期滿 XIRR</div><div class="mt-2 flex justify-between"><span class="text-xs font-semibold" style="color:${pA.color}">${pA.shortName}</span><span class="font-bold">${termA.xirr.toFixed(2)}%</span></div><div class="mt-1 flex justify-between"><span class="text-xs font-semibold" style="color:${pB.color}">${pB.shortName}</span><span class="font-bold">${termB.xirr.toFixed(2)}%</span></div></div>
+           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">99 歲滿期 XIRR</div><div class="mt-2 flex justify-between"><span class="text-xs font-semibold" style="color:${pA.color}">${pA.shortName}</span><span class="font-bold">${lastA.xirr.toFixed(2)}%</span></div><div class="mt-1 flex justify-between"><span class="text-xs font-semibold" style="color:${pB.color}">${pB.shortName}</span><span class="font-bold">${lastB.xirr.toFixed(2)}%</span></div></div>
+           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">期滿最高壽險保障</div><div class="mt-2 flex justify-between"><span class="text-xs font-semibold" style="color:${pA.color}">${pA.shortName}</span><span class="font-bold">${lastA.lifeWan} 萬元</span></div><div class="mt-1 flex justify-between"><span class="text-xs font-semibold" style="color:${pB.color}">${pB.shortName}</span><span class="font-bold">${lastB.lifeWan} 萬元</span></div></div>
+           <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-sm"><div class="text-xs font-bold text-amber-800">核心精算觀察</div><p class="mt-1.5 text-xs text-slate-700">${cfg.label}</p></div>`;
+    }
+
+    function aleRenderDetailTable() {
+      const cfg = ALE_MODE_CONFIG[aleCurrentMode];
+      const pA = ALE_PLANS[cfg.planA], pB = ALE_PLANS[cfg.planB];
+      const series = aleGetAlignedSeries();
+      const q = (document.getElementById('aleSearchInput')?.value || '').trim();
+      const sameAge = (cfg.single || aleCurrentMode === 'age30' || aleCurrentMode === 'age50');
+      const mSet = new Set([1,5,10,15,20,25,27,30,33,36,40,46,50,60,70]);
+
+      document.getElementById('aleDetailTableHead').innerHTML = cfg.single
+        ? `<tr><th class="py-2.5 px-3 text-center">年度</th><th class="py-2.5 px-3 text-center">年齡</th><th class="py-2.5 px-3 text-center">狀態</th><th class="py-2.5 px-3">解約 XIRR</th><th class="py-2.5 px-3">累積保費</th><th class="py-2.5 px-3">保單價值</th><th class="py-2.5 px-3">累計還本</th><th class="py-2.5 px-3">壽險保障</th></tr>`
+        : `<tr><th class="py-2.5 px-3 text-center">年度</th><th class="py-2.5 px-3 text-center">${sameAge ? '保險年齡' : '年齡'}</th><th class="py-2.5 px-3" style="color:${pA.color}">${pA.shortName} XIRR</th><th class="py-2.5 px-3" style="color:${pB.color}">${pB.shortName} XIRR</th><th class="py-2.5 px-3">XIRR 利差</th><th class="py-2.5 px-3">${pA.shortName} 保單價值</th><th class="py-2.5 px-3">${pB.shortName} 保單價值</th><th class="py-2.5 px-3">壽險保障</th></tr>`;
+
+      let html = '';
+      series.forEach((s, idx) => {
+        if (aleMilestoneOnly && !mSet.has(s.yr) && !s.isCrossover) return;
+        const ageTxt = sameAge ? `${s.ageA} 歲` : `${s.ageA}/${s.ageB} 歲`;
+        if (q && !String(s.yr).includes(q) && !ageTxt.includes(q)) return;
+        const hl = s.isCrossover ? 'bg-amber-50 font-semibold' : (idx === aleActiveIndex ? 'bg-blue-50/60' : 'hover:bg-slate-50');
+        if (cfg.single) {
+          html += `<tr onclick="aleSelectRow(${idx})" class="${hl} cursor-pointer"><td class="py-2 px-3 text-center">${s.yr}</td><td class="py-2 px-3 text-center">${ageTxt}</td><td class="py-2 px-3 text-center">${getStageBadge(s.yr, pA.payYears)}</td><td class="py-2 px-3 font-bold" style="color:${s.rA.xirr === null ? '#64748b' : pA.color}">${fmtPct(s.rA.xirr)}</td><td class="py-2 px-3 text-rose-700">${fmtNum(s.rA.cumPrem)}</td><td class="py-2 px-3">${fmtNum(s.rA.cv)}</td><td class="py-2 px-3">${(s.rA.cumCoupon/10000).toFixed(1)}萬</td><td class="py-2 px-3">${s.rA.lifeWan}萬元</td></tr>`;
+        } else {
+          const dX = (s.rA.xirr !== null && s.rB.xirr !== null) ? Number((s.rA.xirr - s.rB.xirr).toFixed(4)) : null;
+          html += `<tr onclick="aleSelectRow(${idx})" class="${hl} cursor-pointer"><td class="py-2 px-3 text-center">${s.yr} ${s.isCrossover ? '★' : ''}</td><td class="py-2 px-3 text-center">${ageTxt}</td><td class="py-2 px-3 font-bold" style="color:${s.rA.xirr === null ? '#64748b' : pA.color}">${fmtPct(s.rA.xirr)}</td><td class="py-2 px-3 font-bold" style="color:${s.rB.xirr === null ? '#64748b' : pB.color}">${fmtPct(s.rB.xirr)}</td><td class="py-2 px-3 ${getDiffColorClass(dX)}">${fmtPctDiff(s.rA.xirr, s.rB.xirr)}</td><td class="py-2 px-3">${fmtNum(s.rA.cv)}</td><td class="py-2 px-3">${fmtNum(s.rB.cv)}</td><td class="py-2 px-3">${s.rA.lifeWan}萬 / ${s.rB.lifeWan}萬</td></tr>`;
+        }
+      });
+      document.getElementById('aleDetailTableBody').innerHTML = html || `<tr><td colspan="8" class="py-6 text-center text-slate-400">查無符合條件的資料</td></tr>`;
+    }
+
+    function aleSelectRow(idx) {
+      aleActiveIndex = idx;
+      aleIsLocked = true;
+      const series = aleGetAlignedSeries();
+      aleRenderHudTable(series);
+      aleRenderChart();
+      aleRenderDetailTable();
+      showToast('已將台幣 ALE 圖表引導線鎖定至所選年度');
+    }
+
+    function aleCopySummaryText() {
+      const series = aleGetAlignedSeries();
+      const item = series[aleActiveIndex] || series[0];
+      const cfg = ALE_MODE_CONFIG[aleCurrentMode];
+      const pA = ALE_PLANS[cfg.planA], pB = ALE_PLANS[cfg.planB];
+      const text = `【台幣 ALE 商品分析】第 ${item.yr} 保單年度\n1. ${pA.name}：XIRR ${fmtPct(item.rA.xirr)}｜保單價值 ${fmtNum(item.rA.cv)} 元\n` +
+        (cfg.single ? '' : `2. ${pB.name}：XIRR ${fmtPct(item.rB.xirr)}｜保單價值 ${fmtNum(item.rB.cv)} 元`);
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('已複製台幣 ALE 比較摘要至剪貼簿！');
+    }
+
+    function aleRenderAll() {
+      const series = aleGetAlignedSeries();
+      if (aleActiveIndex >= series.length) aleActiveIndex = 0;
+      aleRenderHudTable(series);
+      aleRenderChart();
+      aleRenderKpiCards();
+      aleRenderDetailTable();
+    }
+
+    // =========================================================================
+    // 頂部功能：工作區切換、隱藏選單、回上頁、一鍵 JSON 備份、齒輪另存新檔、右鍵編輯
+    // =========================================================================
+    function toggleProductWorkspace() {
+      const aualeEl = document.getElementById('aualeWorkspace');
+      const aleEl = document.getElementById('aleWorkspace');
+      const btn = document.getElementById('switchProductViewBtn');
+      const labelSpan = btn.querySelector('.editable-label');
+      const mainTitle = document.getElementById('headerMainTitle');
+      const subTitle = document.getElementById('headerSubTitle');
+
+      if (activeWorkspace === 'auale') {
+        activeWorkspace = 'ale';
+        aualeEl.classList.add('hidden');
+        aleEl.classList.remove('hidden');
+        if (labelSpan) labelSpan.textContent = '返回美元 6AUALE 分析';
+        mainTitle.textContent = '台幣 ALE 商品分析';
+        subTitle.textContent = '台幣 ALE 商品（10年期 / 20年期）繳費期滿後每年還本 20 萬元｜逐年保單價值、壽險保障與解約 XIRR 相關分析';
+        aleRenderAll();
+        showToast('已切換至「台幣 ALE 商品分析」');
+      } else {
+        activeWorkspace = 'auale';
+        aleEl.classList.add('hidden');
+        aualeEl.classList.remove('hidden');
+        if (labelSpan) labelSpan.textContent = '回到台幣 ALE 頁面';
+        mainTitle.textContent = '美元 6AUALE 利變還本險與增值回饋分享金分析';
+        subTitle.textContent = '南山人壽年年發美元利率變動型還本終身保險（6AUALE｜保額 10 萬美元）｜30歲女性 vs 50歲女性 雙 XIRR 精算比較';
+        renderAll();
+        showToast('已切換至「美元 6AUALE 利變還本險分析」');
+      }
+    }
+
+    function toggleControlsPanel() {
+      isControlsHidden = !isControlsHidden;
+      const p1 = document.getElementById('controlsPanel');
+      const p2 = document.getElementById('aleControlsPanel');
+      const btn = document.getElementById('toggleControlsBtn');
+      const lbl = btn.querySelector('.editable-label');
+      if (p1) p1.classList.toggle('hidden', isControlsHidden);
+      if (p2) p2.classList.toggle('hidden', isControlsHidden);
+      if (lbl) lbl.textContent = isControlsHidden ? '▼ 展開選單' : '▲ 隱藏選單';
+      btn.classList.toggle('bg-pink-600', isControlsHidden);
+      btn.classList.toggle('text-white', isControlsHidden);
+      btn.classList.toggle('bg-amber-50', !isControlsHidden);
+      btn.classList.toggle('text-amber-800', !isControlsHidden);
+    }
+
+    function handleBackPrev() {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else if (activeWorkspace === 'ale') {
+        toggleProductWorkspace();
+      } else {
+        showToast('目前已位於起始頁面');
+      }
+    }
+
+    function buildFullBackupPayload() {
+      const customEdits = {};
+      document.querySelectorAll('[data-editable-id]').forEach(el => {
+        const id = el.getAttribute('data-editable-id');
+        const labelEl = el.querySelector('.editable-label');
+        const textVal = labelEl ? labelEl.textContent.trim() : el.textContent.trim();
+        customEdits[id] = {
+          text: textVal,
+          url: el.getAttribute('data-link-url') || '',
+          newTab: el.getAttribute('data-link-new-tab') !== 'false'
+        };
+      });
+
+      const aleCustomCv = {};
+      Object.keys(ALE_PLANS).forEach(k => {
+        aleCustomCv[k] = {
+          startAge: ALE_PLANS[k].startAge,
+          payYears: ALE_PLANS[k].payYears,
+          annualPrem: ALE_PLANS[k].annualPrem,
+          cv: ALE_PLANS[k].cv
+        };
+      });
+
+      const aualeCustomProposals = {};
+      Object.keys(RAW_PROPOSALS).forEach(k => {
+        aualeCustomProposals[k] = {
+          startAge: RAW_PROPOSALS[k].startAge,
+          payYears: RAW_PROPOSALS[k].payYears,
+          annualPrem: RAW_PROPOSALS[k].annualPrem,
+          rows: RAW_PROPOSALS[k].rows
+        };
+      });
+
+      return {
+        backupType: 'ALE_AND_6AUALE_FULL_BACKUP',
+        exportedAt: new Date().toISOString(),
+        activeWorkspace,
+        aualeState: {
+          shareRatioPct,
+          currentMode,
+          currentTablePlanKey,
+          xAxisType,
+          focus30Only,
+          activeIndex,
+          isLocked,
+          isControlsHidden,
+          visibleCurves: { ...visibleCurves },
+          proposals: aualeCustomProposals
+        },
+        aleState: {
+          currentMode: aleCurrentMode,
+          xAxisType: aleXAxisType,
+          postTermOnly: alePostTermOnly,
+          visibleCurves: {
+            xirr: aleShowXirr,
+            cv: aleShowCv,
+            life: aleShowLife,
+            prem: aleShowPrem,
+            coupon: aleShowCoupon
+          },
+          milestoneOnly: aleMilestoneOnly,
+          activeIndex: aleActiveIndex,
+          isLocked: aleIsLocked,
+          plans: aleCustomCv
+        },
+        customEdits
+      };
+    }
+
+    function exportAllJsonBackup() {
+      const payload = buildFullBackupPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      a.href = url;
+      a.download = `ALE_6AUALE_完整備份_${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('✅ 已一鍵匯出 ALE 與 6AUALE 完整 JSON 備份檔！');
+    }
+
+    function triggerJsonImport() {
+      const inp = document.getElementById('jsonFileInput');
+      if (inp) { inp.value = ''; inp.click(); }
+    }
+
+    function applyImportedBackupPayload(data) {
+      if (!data || typeof data !== 'object') {
+        showToast('⚠️ JSON 格式無效');
+        return;
+      }
+      if (data.aualeState) {
+        const a = data.aualeState;
+        if (typeof a.shareRatioPct === 'number') {
+          shareRatioPct = a.shareRatioPct;
+          document.getElementById('sliderShareRatio').value = shareRatioPct;
+          document.getElementById('displaySliderRatio').textContent = `${shareRatioPct}%`;
+          document.getElementById('hudShareTag').textContent = `分享金調幅：${shareRatioPct}%`;
+        }
+        if (a.currentMode && MODE_CONFIG[a.currentMode]) {
+          currentMode = a.currentMode;
+          document.querySelectorAll('#modeTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === currentMode));
+        }
+        if (a.currentTablePlanKey && RAW_PROPOSALS[a.currentTablePlanKey]) {
+          currentTablePlanKey = a.currentTablePlanKey;
+          document.getElementById('tablePlanSelect').value = currentTablePlanKey;
+        }
+        if (a.xAxisType) {
+          xAxisType = a.xAxisType;
+          document.getElementById('toggleXAxisBtn').textContent = `橫軸：${xAxisType === 'yr' ? '保單年度' : '保險年齡'}`;
+        }
+        if (typeof a.focus30Only === 'boolean') {
+          focus30Only = a.focus30Only;
+          document.getElementById('toggleRangeBtn').textContent = `範圍：${focus30Only ? '前 30 年度聚焦' : '全期至 110 歲'}`;
+        }
+        if (typeof a.activeIndex === 'number') activeIndex = a.activeIndex;
+        if (typeof a.isLocked === 'boolean') isLocked = a.isLocked;
+        if (a.visibleCurves) {
+          Object.assign(visibleCurves, a.visibleCurves);
+          const map = { hypoXirr: 'toggleHypoXirrBtn', baseXirr: 'toggleBaseXirrBtn', surr: 'toggleSurrBtn', death: 'toggleDeathBtn', prem: 'togglePremBtn', coupon: 'toggleCouponBtn' };
+          Object.keys(map).forEach(k => {
+            const btn = document.getElementById(map[k]);
+            if (btn) btn.classList.toggle('line-through', !visibleCurves[k]);
+          });
+        }
+        if (a.proposals) {
+          Object.keys(a.proposals).forEach(k => {
+            if (RAW_PROPOSALS[k] && Array.isArray(a.proposals[k].rows)) {
+              RAW_PROPOSALS[k].startAge = a.proposals[k].startAge ?? RAW_PROPOSALS[k].startAge;
+              RAW_PROPOSALS[k].payYears = a.proposals[k].payYears ?? RAW_PROPOSALS[k].payYears;
+              RAW_PROPOSALS[k].annualPrem = a.proposals[k].annualPrem ?? RAW_PROPOSALS[k].annualPrem;
+              RAW_PROPOSALS[k].rows = a.proposals[k].rows;
+            }
+          });
+          Object.keys(computedPlansCache).forEach(k => delete computedPlansCache[k]);
+        }
+      }
+      if (data.aleState) {
+        const l = data.aleState;
+        if (l.currentMode && ALE_MODE_CONFIG[l.currentMode]) {
+          aleCurrentMode = l.currentMode;
+          document.querySelectorAll('#aleModeTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === aleCurrentMode));
+        }
+        if (l.xAxisType) {
+          aleXAxisType = l.xAxisType;
+          document.getElementById('aleToggleXAxisBtn').textContent = `橫軸：${aleXAxisType === 'age' ? '保險年齡' : '保單年度'}`;
+        }
+        if (typeof l.postTermOnly === 'boolean') {
+          alePostTermOnly = l.postTermOnly;
+          document.getElementById('aleToggleRangeBtn').textContent = `範圍：${alePostTermOnly ? '期滿後 (第10年起)' : '全年度 (第1年起)'}`;
+        }
+        if (typeof l.milestoneOnly === 'boolean') aleMilestoneOnly = l.milestoneOnly;
+        if (typeof l.activeIndex === 'number') aleActiveIndex = l.activeIndex;
+        if (typeof l.isLocked === 'boolean') aleIsLocked = l.isLocked;
+        if (l.visibleCurves) {
+          aleShowXirr = l.visibleCurves.xirr ?? true;
+          aleShowCv = l.visibleCurves.cv ?? true;
+          aleShowLife = l.visibleCurves.life ?? true;
+          aleShowPrem = l.visibleCurves.prem ?? true;
+          aleShowCoupon = l.visibleCurves.coupon ?? true;
+          aleUpdateCurveBtn('aleToggleXirrBtn', aleShowXirr, '解約 XIRR 曲線');
+          aleUpdateCurveBtn('aleToggleCvBtn', aleShowCv, '保單價值曲線');
+          aleUpdateCurveBtn('aleToggleLifeBtn', aleShowLife, '壽險保障曲線');
+          aleUpdateCurveBtn('aleTogglePremBtn', aleShowPrem, '累積已繳保費曲線');
+          aleUpdateCurveBtn('aleToggleCouponBtn', aleShowCoupon, '還本累積曲線');
+        }
+        if (l.plans) {
+          Object.keys(l.plans).forEach(k => {
+            if (ALE_PLANS[k] && Array.isArray(l.plans[k].cv)) {
+              ALE_PLANS[k].startAge = l.plans[k].startAge ?? ALE_PLANS[k].startAge;
+              ALE_PLANS[k].payYears = l.plans[k].payYears ?? ALE_PLANS[k].payYears;
+              ALE_PLANS[k].annualPrem = l.plans[k].annualPrem ?? ALE_PLANS[k].annualPrem;
+              ALE_PLANS[k].cv = l.plans[k].cv;
+              ALE_PLANS[k].rows = buildAlePlanRows(ALE_PLANS[k]);
+            }
+          });
+        }
+      }
+      if (data.customEdits && typeof data.customEdits === 'object') {
+        Object.keys(data.customEdits).forEach(id => {
+          const el = document.querySelector(`[data-editable-id="${id}"]`);
+          const c = data.customEdits[id];
+          if (el && c) applyElementCustomEdit(el, c.text, c.url, c.newTab);
+        });
+      }
+      if (data.activeWorkspace && data.activeWorkspace !== activeWorkspace) {
+        toggleProductWorkspace();
+      } else {
+        renderAll();
+        aleRenderAll();
+      }
+    }
+
+    function handleJsonFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          applyImportedBackupPayload(JSON.parse(e.target.result));
+          showToast('✅ 已成功匯入並還原 ALE 與 6AUALE JSON 備份資料！');
+        } catch (err) {
+          showToast('❌ 匯入失敗，請確認選擇有效的 JSON 備份檔');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function saveUpdatedHtmlFile() {
+      const payload = buildFullBackupPayload();
+      const safeJson = JSON.stringify(payload).replace(/<\/script>/gi, '<\\/script>');
+      const docClone = document.documentElement.cloneNode(true);
+      const pop = docClone.querySelector('#proposalFormulaCard');
+      if (pop) pop.style.display = 'none';
+      const modal = docClone.querySelector('#contextEditModal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      const toast = docClone.querySelector('#toastMsg');
+      if (toast) toast.classList.add('hidden');
+
+      let embedded = docClone.querySelector('#savedBackupState');
+      if (!embedded) {
+        embedded = document.createElement('script');
+        embedded.id = 'savedBackupState';
+        embedded.type = 'application/json';
+        docClone.querySelector('body').appendChild(embedded);
+      }
+      embedded.textContent = safeJson;
+
+      const blob = new Blob(['<!DOCTYPE html>\n' + docClone.outerHTML], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '6AUALE-女性30歲vs50歲分析.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('⚙ 已將原檔案與修改後資料寫入並另存新檔：6AUALE-女性30歲vs50歲分析.html');
+    }
+
+    
+    function open10AualeNewPage() {
+      if (window.location.protocol === 'blob:' && window.opener && !window.opener.closed) {
+        window.close();
+        return;
+      }
+      window.location.href = '10AUALE-女性30歲vs50歲分析.html';
+    }
+
+
+    // 右鍵編輯名稱與連結網址
+    let currentEditingEl = null;
+    function applyElementCustomEdit(el, textVal, urlVal, newTabVal) {
+      if (!el) return;
+      if (textVal) {
+        const lbl = el.querySelector('.editable-label');
+        if (lbl) lbl.textContent = textVal;
+        else if (el.tagName === 'H1' || el.tagName === 'H2' || el.tagName === 'P') el.textContent = textVal;
+      }
+      const cleanUrl = (urlVal || '').trim();
+      el.setAttribute('data-link-url', cleanUrl);
+      el.setAttribute('data-link-new-tab', newTabVal ? 'true' : 'false');
+      el.classList.toggle('ring-2', Boolean(cleanUrl));
+      el.classList.toggle('ring-blue-400', Boolean(cleanUrl));
+    }
+
+    function openContextEditModal(targetEl) {
+      currentEditingEl = targetEl;
+      const lbl = targetEl.querySelector('.editable-label');
+      document.getElementById('ctxEditLabelInput').value = lbl ? lbl.textContent.trim() : targetEl.textContent.trim();
+      document.getElementById('ctxEditUrlInput').value = targetEl.getAttribute('data-link-url') || '';
+      document.getElementById('ctxEditNewTabCheckbox').checked = targetEl.getAttribute('data-link-new-tab') !== 'false';
+      const m = document.getElementById('contextEditModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.getElementById('ctxEditLabelInput').focus();
+    }
+
+    function closeContextEditModal() {
+      const m = document.getElementById('contextEditModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      currentEditingEl = null;
+    }
+
+    function saveContextEditModal() {
+      if (!currentEditingEl) return;
+      applyElementCustomEdit(
+        currentEditingEl,
+        document.getElementById('ctxEditLabelInput').value.trim(),
+        document.getElementById('ctxEditUrlInput').value.trim(),
+        document.getElementById('ctxEditNewTabCheckbox').checked
+      );
+      closeContextEditModal();
+      showToast('✅ 已更新名稱與連結設定（可按右上角齒輪另存新檔保留）');
+    }
+
+    document.addEventListener('contextmenu', e => {
+      const target = e.target.closest('button, h1, h2, p, [data-editable-id]');
+      if (!target || target.closest('#contextEditModal') || target.closest('#proposalFormulaCard')) return;
+      e.preventDefault();
+      if (!target.getAttribute('data-editable-id')) {
+        target.setAttribute('data-editable-id', 'dyn_' + Math.random().toString(36).slice(2, 8));
+      }
+      openContextEditModal(target);
+    });
+
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-editable-id]');
+      if (!el || el.closest('#contextEditModal')) return;
+      const customUrl = (el.getAttribute('data-link-url') || '').trim();
+      if (customUrl) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (el.getAttribute('data-link-new-tab') !== 'false') window.open(customUrl, '_blank', 'noopener,noreferrer');
+        else window.location.href = customUrl;
+      }
+    }, true);
+
+
+    // =========================================================================
+    // iPad Apple Pencil + Windows 滑鼠：三色螢光筆 / 三粗細紅筆 / 橡皮擦 / 復原系統
+    // =========================================================================
+    (function initApplePencilAndMouseAnnotator() {
+      const canvas = document.getElementById('redPenOverlayCanvas');
+      const eraserBadge = document.getElementById('eraserCursorBadge');
+      const modeBtn = document.getElementById('penModeToggleBtn');
+      const toolBtns = {
+        highlighter: document.getElementById('toolHighlighterBtn'),
+        pen: document.getElementById('toolRedPenBtn'),
+        eraser: document.getElementById('toolEraserBtn')
+      };
+      const hlColorBtns = {
+        yellow: document.getElementById('hlColorYellowBtn'),
+        green: document.getElementById('hlColorGreenBtn'),
+        pink: document.getElementById('hlColorPinkBtn')
+      };
+      const penWidthBtns = {
+        thin: document.getElementById('penWidthThinBtn'),
+        medium: document.getElementById('penWidthMedBtn'),
+        thick: document.getElementById('penWidthThickBtn')
+      };
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const HIGHLIGHTER_COLORS = {
+        yellow: { rgba: 'rgba(250, 204, 21, 0.42)', label: '黃色' },
+        green: { rgba: 'rgba(74, 222, 128, 0.40)', label: '綠色' },
+        pink: { rgba: 'rgba(244, 114, 182, 0.40)', label: '粉紅色' }
+      };
+      const PEN_WIDTHS = {
+        thin: { base: 1.6, scale: 1.4, label: '細' },
+        medium: { base: 3.0, scale: 2.2, label: '中' },
+        thick: { base: 5.0, scale: 3.2, label: '粗' }
+      };
+
+      let isDrawMode = false; // false: 操作網頁(Apple Pencil 筆尖仍可直接書寫); true: 手指/滑鼠也直接塗鴉
+      let currentTool = 'highlighter'; // 'highlighter' | 'pen' | 'eraser'
+      let currentHlColor = 'yellow';   // 'yellow' | 'green' | 'pink'
+      let currentPenWidth = 'medium';  // 'thin' | 'medium' | 'thick'
+      let actions = []; // { type: 'highlighter'|'pen'|'eraser', color?: string, widthLevel?: string, points: [{x, y, p}], radius?: number }
+      let canvasScale = 1;
+
+      function updateToolbarUI() {
+        if (modeBtn) {
+          modeBtn.textContent = isDrawMode ? '模式：塗鴉中' : '模式：操作網頁';
+          modeBtn.className = isDrawMode
+            ? 'px-2.5 py-1.5 rounded-xl text-xs font-black bg-blue-600 text-white shadow-xs transition cursor-pointer'
+            : 'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-100 transition cursor-pointer';
+        }
+        Object.entries(toolBtns).forEach(([k, btn]) => {
+          if (!btn) return;
+          const active = (k === currentTool);
+          if (k === 'highlighter') {
+            btn.className = active
+              ? 'px-2 py-1 rounded-lg text-xs font-black bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer'
+              : 'px-2 py-1 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-100 transition cursor-pointer';
+          } else if (k === 'pen') {
+            btn.className = active
+              ? 'px-2 py-1 rounded-lg text-xs font-black bg-rose-600 text-white shadow-xs transition cursor-pointer'
+              : 'px-2 py-1 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-100 transition cursor-pointer';
+          } else if (k === 'eraser') {
+            btn.className = active
+              ? 'px-2.5 py-1.5 rounded-xl text-xs font-black bg-sky-500 text-slate-950 shadow-xs transition cursor-pointer'
+              : 'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-100 transition cursor-pointer';
+          }
+        });
+        Object.entries(hlColorBtns).forEach(([cKey, btn]) => {
+          if (!btn) return;
+          const isSel = (cKey === currentHlColor);
+          btn.className = isSel
+            ? 'w-5 h-5 rounded-full border-2 border-white ring-2 ring-amber-300 scale-110 transition cursor-pointer'
+            : 'w-5 h-5 rounded-full border border-slate-400 opacity-70 hover:opacity-100 transition cursor-pointer';
+        });
+        Object.entries(penWidthBtns).forEach(([wKey, btn]) => {
+          if (!btn) return;
+          const isSel = (wKey === currentPenWidth);
+          btn.className = isSel
+            ? 'px-1.5 py-0.5 rounded text-[11px] font-black bg-rose-500 text-white shadow-2xs transition cursor-pointer'
+            : 'px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-300 transition cursor-pointer';
+        });
+        canvas.style.pointerEvents = isDrawMode ? 'auto' : 'none';
+        canvas.style.touchAction = isDrawMode ? 'none' : 'auto';
+      }
+
+      window.togglePenDrawMode = function () {
+        isDrawMode = !isDrawMode;
+        updateToolbarUI();
+        showToast(isDrawMode ? '✏️ 已切換為「塗鴉模式」（手指與滑鼠可直接畫重點）' : '👆 已切換為「操作網頁」（Apple Pencil 仍可直接書寫）');
+      };
+
+      window.setAnnotationTool = function (tool) {
+        currentTool = tool;
+        updateToolbarUI();
+      };
+
+      window.setHighlighterColor = function (colorKey) {
+        if (!HIGHLIGHTER_COLORS[colorKey]) return;
+        currentHlColor = colorKey;
+        currentTool = 'highlighter';
+        updateToolbarUI();
+        showToast(`🖍️ 已選擇「${HIGHLIGHTER_COLORS[colorKey].label}螢光筆」`);
+      };
+
+      window.setPenWidthLevel = function (widthKey) {
+        if (!PEN_WIDTHS[widthKey]) return;
+        currentPenWidth = widthKey;
+        currentTool = 'pen';
+        updateToolbarUI();
+        showToast(`🖊️ 已選擇細字紅筆厚度：「${PEN_WIDTHS[widthKey].label}」`);
+      };
+
+      window.undoLastAnnotation = function () {
+        if (actions.length === 0) {
+          showToast('目前已無可復原的筆跡');
+          return;
+        }
+        actions.pop();
+        redrawAllActions();
+        showToast('↩ 已復原上一筆標記');
+      };
+
+      window.clearAllRedPenStrokes = function () {
+        actions = [];
+        redrawAllActions();
+        showToast('🗑️ 已清除所有畫筆與螢光筆標記');
+      };
+
+      function resizeCanvasPreserve() {
+        const docW = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth, window.innerWidth);
+        const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, window.innerHeight);
+        let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const maxPixels = 12000000;
+        if (docW * docH * dpr * dpr > maxPixels) {
+          dpr = Math.max(0.75, Math.sqrt(maxPixels / Math.max(1, docW * docH)));
+        }
+        const targetW = Math.floor(docW * dpr);
+        const targetH = Math.floor(docH * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.style.width = docW + 'px';
+          canvas.style.height = docH + 'px';
+          canvas.width = targetW;
+          canvas.height = targetH;
+          canvasScale = dpr;
+          redrawAllActions();
+        }
+      }
+
+      function redrawAllActions() {
+        ctx.save();
+        ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
+        ctx.clearRect(0, 0, canvas.width / canvasScale, canvas.height / canvasScale);
+
+        for (const act of actions) {
+          if (!act.points || act.points.length === 0) continue;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          if (act.type === 'highlighter') {
+            ctx.globalCompositeOperation = 'source-over';
+            const cObj = HIGHLIGHTER_COLORS[act.color || 'yellow'] || HIGHLIGHTER_COLORS.yellow;
+            ctx.strokeStyle = cObj.rgba;
+            const avgP = act.points[0].p || 0.5;
+            ctx.lineWidth = 16 + avgP * 10;
+          } else if (act.type === 'pen') {
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.strokeStyle = '#dc2626';
+            const wObj = PEN_WIDTHS[act.widthLevel || 'medium'] || PEN_WIDTHS.medium;
+            const avgP = act.points[0].p || 0.5;
+            ctx.lineWidth = wObj.base + avgP * wObj.scale;
+          } else {
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.strokeStyle = 'rgba(0,0,0,1)';
+            ctx.lineWidth = (act.radius || 24) * 2;
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(act.points[0].x, act.points[0].y);
+          if (act.points.length === 1) {
+            ctx.lineTo(act.points[0].x + 0.1, act.points[0].y + 0.1);
+          } else {
+            for (let i = 1; i < act.points.length; i++) {
+              ctx.lineTo(act.points[i].x, act.points[i].y);
+            }
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function isNearExistingStroke(px, py, threshold = 36) {
+        for (let i = actions.length - 1; i >= 0; i--) {
+          const act = actions[i];
+          if (act.type === 'eraser') continue;
+          for (const pt of act.points) {
+            if (Math.hypot(pt.x - px, pt.y - py) <= threshold) return true;
+          }
+        }
+        return false;
+      }
+
+      let activePointerId = null;
+      let activePointerType = null;
+      let holdTimer = null;
+      let gestureMode = 'idle'; // 'idle' | 'pending' | 'active'
+      let startClientX = 0, startClientY = 0;
+      let startPageX = 0, startPageY = 0;
+      let currentAction = null;
+      let suppressNextClick = false;
+      let dirSamples = [];
+      let lastPt = null;
+
+      function beginStroke(px, py, pressure, toolOverride = null) {
+        gestureMode = 'active';
+        suppressNextClick = true;
+        document.body.style.userSelect = 'none';
+        const toolToUse = toolOverride || currentTool;
+        const pVal = (pressure && pressure > 0) ? pressure : 0.5;
+        currentAction = {
+          type: toolToUse,
+          color: currentHlColor,
+          widthLevel: currentPenWidth,
+          radius: 24,
+          points: [{ x: px, y: py, p: pVal }]
+        };
+        actions.push(currentAction);
+        dirSamples = [];
+        lastPt = { x: px, y: py, t: performance.now() };
+        redrawAllActions();
+      }
+
+      function switchToEraserDuringStroke(px, py, clientX, clientY) {
+        if (currentAction) {
+          currentAction.type = 'eraser';
+          currentAction.radius = 24;
+        }
+        if (eraserBadge) {
+          eraserBadge.style.display = 'block';
+          eraserBadge.style.left = clientX + 'px';
+          eraserBadge.style.top = clientY + 'px';
+        }
+        redrawAllActions();
+      }
+
+      function detectScrubGesture(px, py) {
+        if (!lastPt) {
+          lastPt = { x: px, y: py, t: performance.now() };
+          return false;
+        }
+        const dx = px - lastPt.x;
+        const dy = py - lastPt.y;
+        if (Math.hypot(dx, dy) < 4) return false;
+        const now = performance.now();
+        dirSamples.push({ dx, dy, t: now, x: px, y: py });
+        dirSamples = dirSamples.filter(s => now - s.t <= 650);
+        lastPt = { x: px, y: py, t: now };
+
+        if (dirSamples.length < 4) return false;
+        let reversals = 0;
+        let prevVec = null;
+        for (const s of dirSamples) {
+          const len = Math.hypot(s.dx, s.dy);
+          if (len < 3) continue;
+          const vx = s.dx / len, vy = s.dy / len;
+          if (prevVec) {
+            if (vx * prevVec.vx + vy * prevVec.vy < -0.35) {
+              reversals++;
+              prevVec = { vx, vy };
+            }
+          } else {
+            prevVec = { vx, vy };
+          }
+        }
+        const xs = dirSamples.map(s => s.x);
+        const ys = dirSamples.map(s => s.y);
+        const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+        return reversals >= 2 && span <= 160;
+      }
+
+      document.addEventListener('pointerdown', e => {
+        if (activePointerId !== null) return;
+        if (e.target.closest('#pencilToolbar, input, select, textarea, #contextEditModal')) return;
+
+        const isApplePencil = (e.pointerType === 'pen');
+        const isMouseLeft = (e.pointerType === 'mouse' && e.button === 0);
+        const isTouch = (e.pointerType === 'touch');
+
+        if (!isDrawMode && isTouch) return;
+        if (e.pointerType === 'mouse' && !isMouseLeft) return;
+
+        resizeCanvasPreserve();
+        activePointerId = e.pointerId;
+        activePointerType = e.pointerType;
+        startClientX = e.clientX;
+        startClientY = e.clientY;
+        startPageX = e.pageX;
+        startPageY = e.pageY;
+
+        if (isApplePencil || isDrawMode) {
+          // NOTE: Do NOT treat e.buttons === 32 as auto-eraser on iPad because iPadOS maps barrel double-tap / hover / tilt states inconsistently and can accidentally trigger eraser mid-stroke!
+          // Users explicitly pick '🧽 橡皮擦' on the toolbar when they want to erase with Apple Pencil.
+          e.preventDefault();
+          beginStroke(startPageX, startPageY, e.pressure, null);
+          if (currentAction && currentAction.type === 'eraser' && eraserBadge) {
+            eraserBadge.style.display = 'block';
+            eraserBadge.style.left = e.clientX + 'px';
+            eraserBadge.style.top = e.clientY + 'px';
+          }
+        } else if (isMouseLeft) {
+          gestureMode = 'pending';
+          clearTimeout(holdTimer);
+          holdTimer = setTimeout(() => {
+            if (activePointerId === e.pointerId && gestureMode === 'pending') {
+              beginStroke(startPageX, startPageY, 0.5);
+            }
+          }, 180);
+        }
+      }, { capture: true, passive: false });
+
+      document.addEventListener('pointermove', e => {
+        if (e.pointerId !== activePointerId) return;
+
+        if (gestureMode === 'pending') {
+          if (Math.hypot(e.clientX - startClientX, e.clientY - startClientY) > 6) {
+            clearTimeout(holdTimer);
+            beginStroke(startPageX, startPageY, 0.5);
+          } else {
+            return;
+          }
+        }
+
+        if (gestureMode === 'active' && currentAction) {
+          e.preventDefault();
+          const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+          for (const ev of events) {
+            const px = ev.pageX;
+            const py = ev.pageY;
+            const pVal = (ev.pressure && ev.pressure > 0) ? ev.pressure : 0.5;
+            currentAction.points.push({ x: px, y: py, p: pVal });
+
+            // CRITICAL FIX: Only enable mouse scrub-to-erase when pointerType === 'mouse' and NOT in explicit draw mode!
+            // When drawing with Apple Pencil ('pen'), NEVER auto-switch to eraser on back-and-forth shading/underlining!
+            if (
+              activePointerType === 'mouse' &&
+              !isDrawMode &&
+              currentAction.type !== 'eraser' &&
+              detectScrubGesture(px, py) &&
+              isNearExistingStroke(px, py, 36)
+            ) {
+              switchToEraserDuringStroke(px, py, ev.clientX, ev.clientY);
+            }
+          }
+          if (currentAction.type === 'eraser' && eraserBadge) {
+            eraserBadge.style.left = e.clientX + 'px';
+            eraserBadge.style.top = e.clientY + 'px';
+          }
+          redrawAllActions();
+        }
+      }, { capture: true, passive: false });
+
+      function endPointerStroke(e) {
+        if (e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+        clearTimeout(holdTimer);
+        if (gestureMode === 'active') {
+          document.body.style.userSelect = '';
+          if (eraserBadge) eraserBadge.style.display = 'none';
+          const hasVisible = actions.some(a => a.type !== 'eraser');
+          if (!hasVisible) actions = [];
+          redrawAllActions();
+          setTimeout(() => { suppressNextClick = false; }, 60);
+        }
+        activePointerId = null;
+        activePointerType = null;
+        gestureMode = 'idle';
+        currentAction = null;
+      }
+
+      document.addEventListener('pointerup', endPointerStroke, true);
+      document.addEventListener('pointercancel', endPointerStroke, true);
+      window.addEventListener('blur', () => endPointerStroke(null));
+
+      document.addEventListener('click', e => {
+        if (suppressNextClick) {
+          e.stopPropagation();
+          e.preventDefault();
+          suppressNextClick = false;
+        }
+      }, true);
+
+      updateToolbarUI();
+      window.addEventListener('resize', resizeCanvasPreserve);
+      const ro = new ResizeObserver(() => resizeCanvasPreserve());
+      ro.observe(document.body);
+      setTimeout(resizeCanvasPreserve, 300);
+    })();
+
+
+    window.onload = function () {
+      setupChartInteraction();
+      renderAll();
+      aleSetupChartInteraction();
+      const initCross = aleGetAlignedSeries().findIndex(s => s.isCrossover);
+      aleActiveIndex = initCross >= 0 ? initCross : 0;
+      aleRenderAll();
+
+      const savedStateEl = document.getElementById('savedBackupState');
+      if (savedStateEl && savedStateEl.textContent && savedStateEl.textContent.trim()) {
+        try {
+          applyImportedBackupPayload(JSON.parse(savedStateEl.textContent));
+        } catch (err) {
+          console.warn('還原內嵌狀態失敗:', err);
+        }
+      }
+    };
+  </script>
+</body>
+</html>
