@@ -2,520 +2,465 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>職災傷病給付抵充與工資扣抵法源解析簡報</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>職災傷病給付抵充與工資扣抵法源解析｜RWD 單頁文青誌</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-paper: #F7F4EF;
+      --bg-card: #EFECE6;
+      --title-blue: #1D4ED8;
+      --text-black: #111827;
+      --hover-pale-green: #E8F5E9;
+      --hover-border-green: #81C784;
+      --law-card-hover-green: #2E7D32;
+      --highlight-yellow: #FEF08A;
+      --border-subtle: #DCD6CC;
+    }
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
     body {
       font-family: 'Noto Sans TC', sans-serif;
-      background-color: #0f172a;
-      color: #f8fafc;
-      overflow: hidden;
+      background-color: var(--bg-paper);
+      color: var(--text-black);
       margin: 0;
       padding: 0;
+      background-image: radial-gradient(rgba(17, 24, 39, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+      line-height: 1.65;
+      overflow-x: hidden;
     }
-    .slide {
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
+    }
+    .title-blue {
+      color: var(--title-blue);
+    }
+    .body-black {
+      color: var(--text-black);
+    }
+
+    /* 一般框架樣式與滑鼠移入淡綠色效果 */
+    .paper-card {
+      background-color: rgba(255, 253, 250, 0.9);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 4px 20px -6px rgba(17, 24, 39, 0.05);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+    }
+    .paper-card:hover {
+      background-color: var(--hover-pale-green);
+      border-color: var(--hover-border-green);
+      box-shadow: 0 8px 24px -6px rgba(46, 125, 50, 0.14);
+    }
+
+    /* 完整適用法源解析區塊的法條款框架：滑鼠移入時背景綠色、文字白色 */
+    .law-clause-card:hover {
+      background-color: var(--law-card-hover-green) !important;
+      border-color: #1B5E20 !important;
+      border-left-color: #A5D6A7 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 10px 26px -6px rgba(27, 94, 32, 0.28);
+    }
+    .law-clause-card:hover .body-black,
+    .law-clause-card:hover .title-blue,
+    .law-clause-card:hover .title-law-link,
+    .law-clause-card:hover .inline-law-link,
+    .law-clause-card:hover strong {
+      color: #FFFFFF !important;
+      text-decoration-color: rgba(255, 255, 255, 0.75);
+    }
+    .law-clause-card:hover .badge-tag {
+      background-color: rgba(255, 255, 255, 0.18) !important;
+      color: #FFFFFF !important;
+      border-color: rgba(255, 255, 255, 0.45) !important;
+    }
+    .law-clause-card:hover .editorial-btn {
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* 內文中所有法條超連結樣式（inline 確保背景僅止於文字本身） */
+    .inline-law-link {
+      display: inline;
+      color: var(--title-blue);
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(29, 78, 216, 0.45);
+      border-radius: 2px;
+      padding: 0;
+      word-break: break-word;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .inline-law-link:hover,
+    .law-clause-card:hover .inline-law-link:hover {
+      background-color: var(--highlight-yellow) !important;
+      color: #111827 !important;
+      text-decoration-color: #111827 !important;
+    }
+
+    /* 標題法條超連結樣式（inline 確保背景僅止於文字本身） */
+    .title-law-link {
+      display: inline;
+      color: var(--title-blue);
+      border-radius: 3px;
+      padding: 0;
+      word-break: break-word;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .title-law-link:hover,
+    .law-clause-card:hover .title-law-link:hover {
+      background-color: var(--highlight-yellow) !important;
+      color: #111827 !important;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* 按鈕樣式（滑過時僅內部文字底色變黃，並針對觸控螢幕最佳化點擊高度） */
+    .editorial-btn {
+      transition: all 0.22s ease;
+      border: 1px solid var(--title-blue);
+      color: var(--title-blue);
+      background-color: rgba(255, 255, 255, 0.75);
+      min-height: 40px;
+      touch-action: manipulation;
+    }
+    .editorial-btn:hover,
+    .law-clause-card:hover .editorial-btn:hover {
+      border-color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.22);
+    }
+    .editorial-btn:hover .btn-text,
+    .law-clause-card:hover .editorial-btn:hover .btn-text {
+      background-color: var(--highlight-yellow) !important;
+      color: #111827 !important;
+      border-radius: 2px;
+    }
+
+    /* 手機版快速錨點導覽列隱藏滾動條 */
+    .no-scrollbar::-webkit-scrollbar {
       display: none;
-      height: 100vh;
-      width: 100vw;
-      padding: 3rem 4.5rem 5rem 4.5rem;
-      box-sizing: border-box;
-      animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .slide.active {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .glass-card {
-      background: rgba(30, 41, 59, 0.72);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-    }
-    .law-link {
-      transition: all 0.2s ease;
-    }
-    .law-link:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px -4px rgba(56, 189, 248, 0.35);
-    }
-    .slide-content {
-      overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: #334155 transparent;
+
+    @media print {
+      body { background-image: none; background-color: #FFFFFF; }
+      .paper-card { box-shadow: none; break-inside: avoid; }
+      .mobile-nav { display: none; }
     }
   </style>
 </head>
-<body class="select-none">
+<body class="antialiased selection:bg-[#1D4ED8]/15 selection:text-[#111827]">
 
-  <!-- Top Progress Bar -->
-  <div class="fixed top-0 left-0 w-full h-1.5 bg-slate-800 z-50">
-    <div id="progressBar" class="h-full bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 transition-all duration-300" style="width: 16.66%;"></div>
-  </div>
+  <!-- Top Accent Line -->
+  <div class="w-full h-1.5 bg-gradient-to-r from-[#1D4ED8] via-[#5E7466] to-[#B86B52]"></div>
 
-  <!-- Slide 1: 封面頁 -->
-  <section class="slide active bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950">
-    <div class="flex justify-between items-center text-slate-400 text-sm">
-      <span class="px-3 py-1 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/30 font-medium">勞動法規實務與法源檢核</span>
-      <span>簡報共 6 頁 ｜ 內附全國法規資料庫直連</span>
+  <!-- RWD Sticky Quick-Jump Bar (手機與平板快速跳轉章節) -->
+  <nav aria-label="章節快速導覽" class="mobile-nav sticky top-0 z-40 bg-[#F7F4EF]/95 backdrop-blur-md border-b border-[#DCD6CC] px-4 sm:px-8 lg:px-10 py-2.5">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <span class="font-serif-tc text-xs sm:text-sm font-bold title-blue shrink-0">職災抵充法源手札</span>
+      <div class="flex items-center gap-2 sm:gap-4 overflow-x-auto no-scrollbar text-xs body-black">
+        <a href="#sec-overview" class="shrink-0 px-2.5 py-1 rounded hover:bg-[#E8F5E9] transition">文件總覽</a>
+        <a href="#sec-workflow" class="shrink-0 px-2.5 py-1 rounded hover:bg-[#E8F5E9] transition">01 運作脈絡</a>
+        <a href="#sec-laws" class="shrink-0 px-2.5 py-1 rounded hover:bg-[#E8F5E9] transition">02 適用法源</a>
+        <a href="#sec-checklist" class="shrink-0 px-2.5 py-1 rounded hover:bg-[#E8F5E9] transition">03 檢核備忘</a>
+      </div>
     </div>
+  </nav>
 
-    <div class="my-auto max-w-4xl">
-      <p class="text-sky-400 font-semibold tracking-widest uppercase mb-3 text-base">OCCUPATIONAL ACCIDENT COMPENSATION &amp; OFFSET</p>
-      <h1 class="text-4xl md:text-6xl font-black text-white leading-tight mb-6">
-        職災傷病給付抵充與<br>
-        <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-indigo-400">工資扣抵同意書法源解析</span>
+  <main class="max-w-5xl mx-auto px-4 sm:px-8 lg:px-10 py-8 sm:py-10 md:py-14 space-y-10 sm:space-y-12">
+
+    <!-- Header Section -->
+    <header id="sec-overview" class="scroll-mt-16 border-b border-[#DCD6CC] pb-7 sm:pb-8">
+      <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5 text-[11px] sm:text-xs tracking-[0.16em] sm:tracking-[0.2em] body-black mb-4 sm:mb-5">
+        <span>LABOR LAW &amp; EDITORIAL ARCHIVE</span>
+        <span>RWD BRIEFING ｜ 勞動法規實務手札</span>
+      </div>
+
+      <h1 class="font-serif-tc text-2xl sm:text-4xl md:text-5xl font-bold title-blue leading-snug sm:leading-tight mb-3 sm:mb-4">
+        職災傷病給付抵充與工資扣抵同意書法源解析
       </h1>
-      <p class="text-slate-300 text-lg md:text-xl leading-relaxed max-w-3xl mb-10">
-        系統性整理《職災傷病給付抵充同意書》與《職災傷病給付工資扣抵同意書》所引用之法定依據、雙方權利義務流程，並提供官方全國法規資料庫超連結供即時查驗。
+      <p class="body-black text-sm sm:text-base font-normal max-w-3xl mb-6 sm:mb-7">
+        在意外發生與休養的縫隙之間，以清晰的法理界定勞資雙方的善意與邊界。本頁整合兩份同意書之兩階段運作脈絡、完整適用法條、實務檢核重點，文中提及之所有法條皆已設定法務部全國法規資料庫直連網址供即時查驗。
       </p>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl">
-        <div class="glass-card p-5 rounded-xl border-l-4 border-l-sky-400">
-          <div class="text-xs text-sky-400 font-bold mb-1">文件一（事前／請領前約定）</div>
-          <div class="text-lg font-bold text-white">職災傷病給付抵充同意書</div>
-          <div class="text-sm text-slate-400 mt-1">確立雇主墊付與勞工申請給付後 7 日內返還／抵充義務</div>
+      <!-- Two Documents Overview -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="paper-card p-4 sm:p-5 rounded-lg border-l-[3px] border-l-[#1D4ED8]">
+          <div class="text-[11px] tracking-[0.14em] body-black font-medium mb-1">DOCUMENT I ・ 事前／請領前約定</div>
+          <h2 class="font-serif-tc text-base sm:text-lg font-bold title-blue">職災傷病給付抵充同意書</h2>
+          <p class="text-xs sm:text-sm body-black mt-1.5 font-normal">
+            依<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=59" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞動基準法第 59 條第 2 款及但書</a>與<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=90" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞工職業災害保險及保護法第 90 條</a>，確立雇主先行全額墊付原領工資補償，以及勞工受領勞保給付後 7 日內返還或抵充之義務。
+          </p>
         </div>
-        <div class="glass-card p-5 rounded-xl border-l-4 border-l-indigo-400">
-          <div class="text-xs text-indigo-400 font-bold mb-1">文件二（核發後／扣薪執行）</div>
-          <div class="text-lg font-bold text-white">職災傷病給付工資扣抵同意書</div>
-          <div class="text-sm text-slate-400 mt-1">符合勞基法第 22 條合意要件，明確約定一次或分期扣抵明細</div>
+        <div class="paper-card p-4 sm:p-5 rounded-lg border-l-[3px] border-l-[#1D4ED8]">
+          <div class="text-[11px] tracking-[0.14em] body-black font-medium mb-1">DOCUMENT II ・ 核發後／扣薪合意</div>
+          <h2 class="font-serif-tc text-base sm:text-lg font-bold title-blue">職災傷病給付工資扣抵同意書</h2>
+          <p class="text-xs sm:text-sm body-black mt-1.5 font-normal">
+            依循<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=22" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞動基準法第 22 條第 2 項</a>合意要件與<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=23" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞動基準法第 23 條第 1 項</a>明細揭露規範，明確約定一次全額或分期自後續薪資扣抵明細。
+          </p>
         </div>
       </div>
-    </div>
+    </header>
 
-    <div class="text-slate-500 text-xs flex justify-between items-center">
-      <span>操作提示：使用鍵盤方向鍵 ← → 、空白鍵或右下角按鈕切換投影片</span>
-      <span>1 / 6</span>
-    </div>
-  </section>
-
-  <!-- Slide 2: 核心運作機制與兩階段文件架構 -->
-  <section class="slide bg-slate-900">
-    <div class="flex justify-between items-end border-b border-slate-800 pb-4">
-      <div>
-        <span class="text-sky-400 text-sm font-bold tracking-wider">01 / SYSTEM WORKFLOW</span>
-        <h2 class="text-3xl font-bold text-white mt-1">兩階段作業流程與權利義務架構</h2>
+    <!-- Section 1: 兩階段運作脈絡 -->
+    <section id="sec-workflow" class="scroll-mt-16 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-1 border-b border-[#DCD6CC] pb-2.5">
+        <div>
+          <span class="text-[11px] tracking-[0.18em] body-black font-medium block">01 ・ WORKFLOW &amp; OBLIGATIONS</span>
+          <h2 class="font-serif-tc text-xl sm:text-2xl font-bold title-blue">兩階段作業脈絡與權利義務</h2>
+        </div>
+        <span class="text-xs body-black">兼顧「生活不中斷」與「避免重複得利」之制度設計</span>
       </div>
-      <span class="text-slate-400 text-sm">避免「雙重得利」與「違法預扣工資」之雙重防線</span>
-    </div>
 
-    <div class="slide-content my-auto py-4">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-5 items-stretch">
-        <!-- Step 1 -->
-        <div class="glass-card p-6 rounded-2xl flex flex-col justify-between relative">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="paper-card p-4 sm:p-5 rounded-lg flex flex-col justify-between">
           <div>
-            <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 font-black flex items-center justify-center text-lg mb-4">1</div>
-            <h3 class="text-xl font-bold text-white mb-2">職災發生與全額墊付</h3>
-            <p class="text-slate-300 text-sm leading-relaxed">
-              勞工（甲方）公傷病假不能工作期間，雇主（乙方）依<strong class="text-sky-300">勞基法第 59 條第 2 款</strong>先行全額墊付「原領工資補償」。
+            <span class="font-serif-tc text-lg sm:text-xl italic title-blue block mb-1.5">01.</span>
+            <h3 class="font-serif-tc text-base font-bold title-blue mb-1.5">職災發生與全額墊付</h3>
+            <p class="text-xs sm:text-sm lg:text-xs body-black font-normal leading-relaxed">
+              勞工（甲方）公傷病假不能工作期間，雇主（乙方）依<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=59" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞動基準法第 59 條第 2 款</a>先行全額墊付原領工資補償。
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-700/60 text-xs text-slate-400">
-            保障勞工醫療休養期間生活不中斷
+          <div class="mt-3 pt-2.5 border-t border-[#E6E0D6] text-[11px] body-black">維繫休養期間經濟保障</div>
+        </div>
+
+        <div class="paper-card p-4 sm:p-5 rounded-lg flex flex-col justify-between">
+          <div>
+            <span class="font-serif-tc text-lg sm:text-xl italic title-blue block mb-1.5">02.</span>
+            <h3 class="font-serif-tc text-base font-bold title-blue mb-1.5">簽署《抵充同意書》</h3>
+            <p class="text-xs sm:text-sm lg:text-xs body-black font-normal leading-relaxed">
+              勞工依<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=42" target="_blank" rel="noopener noreferrer" class="inline-law-link">災保法第 42 條</a>申請傷病給付，並於領取之日起 7 日內全額返還或由雇主依法抵充（未返還適用<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=B0000001&flno=179" target="_blank" rel="noopener noreferrer" class="inline-law-link">民法第 179 條</a>）。
+            </p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-[#E6E0D6] text-[11px] body-black">
+            依據：<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=59" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞基法第 59 條但書</a>、<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=90" target="_blank" rel="noopener noreferrer" class="inline-law-link">災保法第 90 條</a>
           </div>
         </div>
 
-        <!-- Step 2 -->
-        <div class="glass-card p-6 rounded-2xl flex flex-col justify-between border-sky-500/40">
+        <div class="paper-card p-4 sm:p-5 rounded-lg flex flex-col justify-between">
           <div>
-            <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 font-black flex items-center justify-center text-lg mb-4">2</div>
-            <h3 class="text-xl font-bold text-white mb-2">簽署《抵充同意書》</h3>
-            <p class="text-slate-300 text-sm leading-relaxed">
-              勞工承諾向勞保局申請「職災傷病給付」，並於實際領取之日起 <strong class="text-amber-300">7 日內</strong>全額返還或由雇主依法抵充（以墊付總額為上限）。
+            <span class="font-serif-tc text-lg sm:text-xl italic title-blue block mb-1.5">03.</span>
+            <h3 class="font-serif-tc text-base font-bold title-blue mb-1.5">簽署《工資扣抵同意書》</h3>
+            <p class="text-xs sm:text-sm lg:text-xs body-black font-normal leading-relaxed">
+              勞工受領給付後，若改由後續薪資扣抵，須出於自由意願另立同意書，擇定一次全額或分期扣抵。
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-700/60 text-xs text-sky-400 font-medium">
-            依據：勞基法第 59 條但書、災保法第 90 條
+          <div class="mt-3 pt-2.5 border-t border-[#E6E0D6] text-[11px] body-black">
+            依據：<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=22" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞動基準法第 22 條第 2 項</a>
           </div>
         </div>
 
-        <!-- Step 3 -->
-        <div class="glass-card p-6 rounded-2xl flex flex-col justify-between border-indigo-500/40">
+        <div class="paper-card p-4 sm:p-5 rounded-lg flex flex-col justify-between">
           <div>
-            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 font-black flex items-center justify-center text-lg mb-4">3</div>
-            <h3 class="text-xl font-bold text-white mb-2">簽署《工資扣抵同意書》</h3>
-            <p class="text-slate-300 text-sm leading-relaxed">
-              勞工受領勞保給付後，若改由後續薪資扣抵，須出於自由意願另簽扣抵同意書，擇定<strong class="text-indigo-300">一次全額</strong>或<strong class="text-indigo-300">分期扣抵</strong>。
+            <span class="font-serif-tc text-lg sm:text-xl italic title-blue block mb-1.5">04.</span>
+            <h3 class="font-serif-tc text-base font-bold title-blue mb-1.5">薪資明細與離職結算</h3>
+            <p class="text-xs sm:text-sm lg:text-xs body-black font-normal leading-relaxed">
+              扣抵時須依<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=23" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞基法第 23 條第 1 項</a>於薪資單註記「職災給付抵充扣款」。未扣完即離職者，自結算款一次抵扣，不足則 7 日內繳還。
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-700/60 text-xs text-indigo-400 font-medium">
-            依據：勞基法第 22 條第 2 項（另有約定）
-          </div>
-        </div>
-
-        <!-- Step 4 -->
-        <div class="glass-card p-6 rounded-2xl flex flex-col justify-between">
-          <div>
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 font-black flex items-center justify-center text-lg mb-4">4</div>
-            <h3 class="text-xl font-bold text-white mb-2">薪資單註記與結算</h3>
-            <p class="text-slate-300 text-sm leading-relaxed">
-              每次扣抵須於薪資明細單註記「職災給付抵充扣款」。若未扣完即離職，得自離職結算款一次抵扣，不足則 <strong class="text-amber-300">7 日內</strong>繳還。
-            </p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slate-700/60 text-xs text-emerald-400 font-medium">
-            確保帳務透明與雙方各執一份為憑
-          </div>
+          <div class="mt-3 pt-2.5 border-t border-[#E6E0D6] text-[11px] body-black">一式兩份，雙方各執一份</div>
         </div>
       </div>
 
-      <div class="mt-6 glass-card p-4 rounded-xl bg-amber-500/10 border-amber-500/30 flex items-center gap-4">
-        <span class="px-2.5 py-1 bg-amber-500 text-slate-950 font-black text-xs rounded">核心原則</span>
-        <p class="text-sm text-amber-100">
-          <strong>抵充上限原則：</strong>雇主得請求返還或工資扣抵之總金額，嚴格以「雇主已先行墊付之原領工資補償金額」為最高上限，不得超額扣抵。
+      <div class="paper-card p-3.5 sm:p-4 rounded-lg bg-[#EFECE6] border border-[#DCD6CC] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+        <span class="w-fit px-2.5 py-0.5 bg-[#1D4ED8] text-white text-[11px] tracking-wider rounded-sm shrink-0">核心原則</span>
+        <p class="text-xs sm:text-sm body-black font-normal">
+          <strong class="title-blue font-bold">抵充上限規範：</strong>依<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=59" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞動基準法第 59 條但書</a>及<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=90" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞工職業災害保險及保護法第 90 條</a>意旨，雇主得請求返還或工資扣抵之總金額，嚴格以「雇主已先行墊付之原領工資補償金額」為最高上限，絕不得超額扣抵。
         </p>
       </div>
-    </div>
+    </section>
 
-    <div class="text-slate-500 text-xs flex justify-between">
-      <span>職災傷病給付抵充與工資扣抵法源解析</span>
-      <span>2 / 6</span>
-    </div>
-  </section>
-
-  <!-- Slide 3: 文件明確引用法規（一）：勞動基準法 -->
-  <section class="slide bg-slate-900">
-    <div class="flex justify-between items-end border-b border-slate-800 pb-4">
-      <div>
-        <span class="text-sky-400 text-sm font-bold tracking-wider">02 / EXPLICIT LEGAL BASIS (PART 1)</span>
-        <h2 class="text-3xl font-bold text-white mt-1">文件明確引用法源：《勞動基準法》</h2>
-      </div>
-      <span class="text-slate-400 text-sm">點擊右側藍色按鈕可直接開啟全國法規資料庫查閱</span>
-    </div>
-
-    <div class="slide-content my-auto py-3 space-y-4">
-      <!-- Law Card 1 -->
-      <div class="glass-card p-5 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1.5 max-w-3xl">
-          <div class="flex items-center gap-3">
-            <span class="px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-xs font-bold border border-sky-500/30">勞動基準法 第 59 條第 2 款</span>
-            <span class="text-white font-bold text-lg">雇主原領工資補償義務</span>
-          </div>
-          <p class="text-slate-300 text-sm leading-relaxed">
-            <strong>【文件引用位置】</strong>兩份同意書「前言／緣由」<br>
-            <strong>【法規規範意旨】</strong>勞工在醫療中不能工作時，雇主應按其原領工資數額予以補償。此為雇主先行全額墊付公傷病假期間薪資之法定依據。
-          </p>
-        </div>
-        <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=59" target="_blank" rel="noopener noreferrer"
-           class="law-link shrink-0 px-4 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold flex items-center gap-2">
-          <span>查閱勞基法第 59 條</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-        </a>
-      </div>
-
-      <!-- Law Card 2 -->
-      <div class="glass-card p-5 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1.5 max-w-3xl">
-          <div class="flex items-center gap-3">
-            <span class="px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-xs font-bold border border-sky-500/30">勞動基準法 第 59 條但書</span>
-            <span class="text-white font-bold text-lg">同一事故保險給付抵充權</span>
-          </div>
-          <p class="text-slate-300 text-sm leading-relaxed">
-            <strong>【文件引用位置】</strong>《抵充同意書》前言、第二條<br>
-            <strong>【法規規範意旨】</strong>同一事故，依勞工保險條例或其他法令規定，已由雇主支付費用補償者，雇主得予以抵充之，避免勞工就同一損失重複受領補償。
-          </p>
-        </div>
-        <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=59" target="_blank" rel="noopener noreferrer"
-           class="law-link shrink-0 px-4 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold flex items-center gap-2">
-          <span>查閱勞基法第 59 條</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-        </a>
-      </div>
-
-      <!-- Law Card 3 -->
-      <div class="glass-card p-5 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1.5 max-w-3xl">
-          <div class="flex items-center gap-3">
-            <span class="px-2.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-xs font-bold border border-indigo-500/30">勞動基準法 第 22 條第 2 項</span>
-            <span class="text-white font-bold text-lg">工資全額給付原則之例外（另有約定）</span>
-          </div>
-          <p class="text-slate-300 text-sm leading-relaxed">
-            <strong>【文件引用位置】</strong>《工資扣抵同意書》緣由與扣抵事由<br>
-            <strong>【法規規範意旨】</strong>工資應全額直接給付勞工，但法令另有規定或「勞雇雙方另有約定」者不在此限。透過明確書面合意約定扣抵期數與金額，使薪資扣抵具適法性。
-          </p>
-        </div>
-        <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=22" target="_blank" rel="noopener noreferrer"
-           class="law-link shrink-0 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold flex items-center gap-2">
-          <span>查閱勞基法第 22 條</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-        </a>
-      </div>
-    </div>
-
-    <div class="text-slate-500 text-xs flex justify-between">
-      <span>全國法規資料庫代號：N0030001（勞動基準法）</span>
-      <span>3 / 6</span>
-    </div>
-  </section>
-
-  <!-- Slide 4: 文件明確引用法規（二）：勞工職業災害保險及保護法 -->
-  <section class="slide bg-slate-900">
-    <div class="flex justify-between items-end border-b border-slate-800 pb-4">
-      <div>
-        <span class="text-emerald-400 text-sm font-bold tracking-wider">03 / EXPLICIT &amp; RELATED INSURANCE LAW</span>
-        <h2 class="text-3xl font-bold text-white mt-1">《勞工職業災害保險及保護法》法源對照</h2>
-      </div>
-      <span class="text-slate-400 text-sm">災保法專法規範之抵充條款與給付請領依據</span>
-    </div>
-
-    <div class="slide-content my-auto py-4 space-y-5">
-      <!-- Main Explicit Law -->
-      <div class="glass-card p-6 rounded-2xl border-l-4 border-l-emerald-400 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div class="space-y-2 max-w-3xl">
-          <div class="flex items-center gap-3">
-            <span class="px-3 py-1 rounded bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/30">文件明確引用：第 90 條</span>
-            <h3 class="text-xl font-bold text-white">職災保險給付抵充雇主補償責任</h3>
-          </div>
-          <p class="text-slate-300 text-sm leading-relaxed">
-            <strong>【文件引用位置】</strong>《抵充同意書》前言、第四條；《工資扣抵同意書》緣由<br>
-            <strong>【法規核心內容】</strong>被保險人發生職業災害，雇主依勞動基準法規定給予職業災害補償時，同一事故已依本法發給保險給付者，雇主得予抵充。本條為災保法單獨立法（2022年5月施行）後最直接之抵充法源。
-          </p>
-        </div>
-        <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=90" target="_blank" rel="noopener noreferrer"
-           class="law-link shrink-0 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center gap-2">
-          <span>查閱災保法第 90 條</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-        </a>
-      </div>
-
-      <!-- Supporting Provision -->
-      <div class="glass-card p-6 rounded-2xl border-l-4 border-l-teal-400 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div class="space-y-2 max-w-3xl">
-          <div class="flex items-center gap-3">
-            <span class="px-3 py-1 rounded bg-teal-500/20 text-teal-300 text-xs font-bold border border-teal-500/30">延伸對應條文：第 42 條</span>
-            <h3 class="text-xl font-bold text-white">職災傷病給付之法定請領要件</h3>
-          </div>
-          <p class="text-slate-300 text-sm leading-relaxed">
-            <strong>【文件對應條款】</strong>《抵充同意書》第一條（依法申請勞工職業災害保險傷病給付）<br>
-            <strong>【法規核心內容】</strong>被保險人遭遇職業傷病不能工作，致未能取得原有薪資，正在治療中者，自不能工作之日起算第 4 日起，得請領傷病給付（前 2 個月按平均月投保薪資 100% 發給，第 3 個月起按 70% 發給）。
-          </p>
-        </div>
-        <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=42" target="_blank" rel="noopener noreferrer"
-           class="law-link shrink-0 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold flex items-center gap-2">
-          <span>查閱災保法第 42 條</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-        </a>
-      </div>
-    </div>
-
-    <div class="text-slate-500 text-xs flex justify-between">
-      <span>全國法規資料庫代號：N0050031（勞工職業災害保險及保護法）</span>
-      <span>4 / 6</span>
-    </div>
-  </section>
-
-  <!-- Slide 5: 文件隱含之民法與勞基法配套法源 -->
-  <section class="slide bg-slate-900">
-    <div class="flex justify-between items-end border-b border-slate-800 pb-4">
-      <div>
-        <span class="text-purple-400 text-sm font-bold tracking-wider">04 / IMPLICIT LEGAL CONCEPTS</span>
-        <h2 class="text-3xl font-bold text-white mt-1">條文未列明條號但實質適用之配套法源</h2>
-      </div>
-      <span class="text-slate-400 text-sm">補強「違約追償」與「薪資明細揭露」之法律依據</span>
-    </div>
-
-    <div class="slide-content my-auto py-4 grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Civil Code 179 -->
-      <div class="glass-card p-6 rounded-2xl flex flex-col justify-between border-t-4 border-t-purple-400">
+    <!-- Section 2: 完整適用法源與全國法規資料庫直連 -->
+    <section id="sec-laws" class="scroll-mt-16 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-1 border-b border-[#DCD6CC] pb-2.5">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold">民法 第 179 條</span>
-            <span class="text-xs text-slate-400">《抵充同意書》第三條</span>
-          </div>
-          <h3 class="text-2xl font-bold text-white mb-3">不當得利返還請求權</h3>
-          <p class="text-slate-300 text-sm leading-relaxed mb-4">
-            <strong>【文件條款情境】</strong><br>
-            勞工領取勞保局給付後，若未於 7 日內依約返還或抵充予雇主，雇主得依法主張「不當得利」請求返還。
-          </p>
-          <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 text-xs text-slate-300 leading-relaxed">
-            <strong>法條要旨：</strong>無法律上之原因而受利益，致他人受損害者，應返還其利益。雖有法律上之原因，而其後已不存在者，亦同。（勞工既已領取雇主全額補償，再受領同一事故勞保給付卻不返還，即構成不當得利）。
-          </div>
+          <span class="text-[11px] tracking-[0.18em] body-black font-medium block">02 ・ LEGAL SOURCES &amp; OFFICIAL LINKS</span>
+          <h2 class="font-serif-tc text-xl sm:text-2xl font-bold title-blue">完整適用法源解析與全國法規資料庫連結</h2>
         </div>
-        <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=B0000001&flno=179" target="_blank" rel="noopener noreferrer"
-           class="law-link mt-5 w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold flex items-center justify-center gap-2">
-          <span>查閱民法第 179 條（全國法規資料庫）</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-        </a>
+        <span class="text-xs body-black">點擊法條名稱或按鈕皆可直接開啟法務部全國法規資料庫查閱原條文</span>
       </div>
 
-      <!-- LSA 23 -->
-      <div class="glass-card p-6 rounded-2xl flex flex-col justify-between border-t-4 border-t-amber-400">
+      <div class="space-y-3.5">
+        <!-- 1. 勞基法 59條2款及但書 -->
+        <div class="paper-card law-clause-card p-4 sm:p-5 rounded-lg border-l-[3px] border-l-[#1D4ED8] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5 md:max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge-tag px-2 py-0.5 rounded-sm bg-[#1D4ED8]/10 title-blue text-xs font-medium border border-[#1D4ED8]/30">明文引用</span>
+              <h3 class="font-serif-tc text-base sm:text-lg font-bold">
+                <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=59" target="_blank" rel="noopener noreferrer" class="title-law-link">勞動基準法 第 59 條第 2 款及但書 ↗</a>
+              </h3>
+              <span class="text-xs body-black">（原領工資補償義務與同事故抵充權）</span>
+            </div>
+            <p class="text-xs sm:text-sm body-black font-normal">
+              <strong>引用位置：</strong>兩份同意書前言／緣由、《抵充同意書》第二條｜
+              <strong>法理作用：</strong>勞工在醫療中不能工作時，雇主應按原領工資數額補償（第 2 款）；同一事故已由雇主支付費用補償者，雇主得予以抵充保險給付（但書）。
+            </p>
+          </div>
+          <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=59" target="_blank" rel="noopener noreferrer"
+             class="editorial-btn w-full md:w-auto shrink-0 px-4 py-2.5 md:py-2 rounded text-xs tracking-wider font-medium flex items-center justify-center">
+            <span class="btn-text">查閱勞基法第 59 條 ↗</span>
+          </a>
+        </div>
+
+        <!-- 2. 勞基法 22條2項 -->
+        <div class="paper-card law-clause-card p-4 sm:p-5 rounded-lg border-l-[3px] border-l-[#1D4ED8] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5 md:max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge-tag px-2 py-0.5 rounded-sm bg-[#1D4ED8]/10 title-blue text-xs font-medium border border-[#1D4ED8]/30">明文引用</span>
+              <h3 class="font-serif-tc text-base sm:text-lg font-bold">
+                <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=22" target="_blank" rel="noopener noreferrer" class="title-law-link">勞動基準法 第 22 條第 2 項 ↗</a>
+              </h3>
+              <span class="text-xs body-black">（工資全額給付原則之例外：勞雇另有約定）</span>
+            </div>
+            <p class="text-xs sm:text-sm body-black font-normal">
+              <strong>引用位置：</strong>《工資扣抵同意書》緣由與扣抵事由｜
+              <strong>法理作用：</strong>工資應全額直接給付勞工，但法令另有規定或「勞雇雙方另有約定」者不在此限。透過明確書面合意約定扣抵期數與金額，使薪資扣抵具備適法性。
+            </p>
+          </div>
+          <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=22" target="_blank" rel="noopener noreferrer"
+             class="editorial-btn w-full md:w-auto shrink-0 px-4 py-2.5 md:py-2 rounded text-xs tracking-wider font-medium flex items-center justify-center">
+            <span class="btn-text">查閱勞基法第 22 條 ↗</span>
+          </a>
+        </div>
+
+        <!-- 3. 災保法 90條 -->
+        <div class="paper-card law-clause-card p-4 sm:p-5 rounded-lg border-l-[3px] border-l-[#1D4ED8] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5 md:max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge-tag px-2 py-0.5 rounded-sm bg-[#1D4ED8]/10 title-blue text-xs font-medium border border-[#1D4ED8]/30">明文引用</span>
+              <h3 class="font-serif-tc text-base sm:text-lg font-bold">
+                <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=90" target="_blank" rel="noopener noreferrer" class="title-law-link">勞工職業災害保險及保護法 第 90 條 ↗</a>
+              </h3>
+              <span class="text-xs body-black">（災保專法直接授權抵充條款）</span>
+            </div>
+            <p class="text-xs sm:text-sm body-black font-normal">
+              <strong>引用位置：</strong>《抵充同意書》前言與第四條、《工資扣抵同意書》緣由｜
+              <strong>法理作用：</strong>雇主依<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=59" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞動基準法第 59 條</a>給予職災補償時，同一事故已依本法發給保險給付者，雇主得予抵充。為災保法單獨立法後最直接之抵充法源。
+            </p>
+          </div>
+          <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=90" target="_blank" rel="noopener noreferrer"
+             class="editorial-btn w-full md:w-auto shrink-0 px-4 py-2.5 md:py-2 rounded text-xs tracking-wider font-medium flex items-center justify-center">
+            <span class="btn-text">查閱災保法第 90 條 ↗</span>
+          </a>
+        </div>
+
+        <!-- 4. 災保法 42條 -->
+        <div class="paper-card law-clause-card p-4 sm:p-5 rounded-lg border-l-[3px] border-l-[#1D4ED8] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5 md:max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge-tag px-2 py-0.5 rounded-sm bg-[#E6E0D6] body-black text-xs font-medium">延伸對應</span>
+              <h3 class="font-serif-tc text-base sm:text-lg font-bold">
+                <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=42" target="_blank" rel="noopener noreferrer" class="title-law-link">勞工職業災害保險及保護法 第 42 條 ↗</a>
+              </h3>
+              <span class="text-xs body-black">（職災傷病給付法定請領要件）</span>
+            </div>
+            <p class="text-xs sm:text-sm body-black font-normal">
+              <strong>對應條款：</strong>《抵充同意書》第一條（依法申請勞工職業災害保險傷病給付）｜
+              <strong>法理作用：</strong>遭遇職業傷病不能工作致未能取得原有薪資，正在治療中者，自不能工作第 4 日起得請領傷病給付（前 2 個月按平均月投保薪資 100%、第 3 個月起 70% 發給）。
+            </p>
+          </div>
+          <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=42" target="_blank" rel="noopener noreferrer"
+             class="editorial-btn w-full md:w-auto shrink-0 px-4 py-2.5 md:py-2 rounded text-xs tracking-wider font-medium flex items-center justify-center">
+            <span class="btn-text">查閱災保法第 42 條 ↗</span>
+          </a>
+        </div>
+
+        <!-- 5. 民法 179條 -->
+        <div class="paper-card law-clause-card p-4 sm:p-5 rounded-lg border-l-[3px] border-l-[#1D4ED8] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5 md:max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge-tag px-2 py-0.5 rounded-sm bg-[#E6E0D6] body-black text-xs font-medium">隱含法理</span>
+              <h3 class="font-serif-tc text-base sm:text-lg font-bold">
+                <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=B0000001&flno=179" target="_blank" rel="noopener noreferrer" class="title-law-link">民法 第 179 條 ↗</a>
+              </h3>
+              <span class="text-xs body-black">（不當得利返還請求權）</span>
+            </div>
+            <p class="text-xs sm:text-sm body-black font-normal">
+              <strong>對應條款：</strong>《抵充同意書》第三條（未依約返還之處理）｜
+              <strong>法理作用：</strong>無法律上原因而受利益致他人受損害者，應返還其利益。勞工既已領取雇主全額補償，再受領同一事故勞保給付卻未於 7 日內返還，雇主得主張不當得利請求返還。
+            </p>
+          </div>
+          <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=B0000001&flno=179" target="_blank" rel="noopener noreferrer"
+             class="editorial-btn w-full md:w-auto shrink-0 px-4 py-2.5 md:py-2 rounded text-xs tracking-wider font-medium flex items-center justify-center">
+            <span class="btn-text">查閱民法第 179 條 ↗</span>
+          </a>
+        </div>
+
+        <!-- 6. 勞基法 23條1項 -->
+        <div class="paper-card law-clause-card p-4 sm:p-5 rounded-lg border-l-[3px] border-l-[#1D4ED8] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5 md:max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge-tag px-2 py-0.5 rounded-sm bg-[#E6E0D6] body-black text-xs font-medium">隱含法理</span>
+              <h3 class="font-serif-tc text-base sm:text-lg font-bold">
+                <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=23" target="_blank" rel="noopener noreferrer" class="title-law-link">勞動基準法 第 23 條第 1 項 ↗</a>
+              </h3>
+              <span class="text-xs body-black">（工資各項目明細提供與註記義務）</span>
+            </div>
+            <p class="text-xs sm:text-sm body-black font-normal">
+              <strong>對應條款：</strong>《工資扣抵同意書》第四條（工資明細提供與存根）｜
+              <strong>法理作用：</strong>雇主給付工資時應提供工資各項目計算方式明細。於薪資單明確註記「職災給付抵充扣款」及當期數額，可確保帳務透明並符合勞檢規範。
+            </p>
+          </div>
+          <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=23" target="_blank" rel="noopener noreferrer"
+             class="editorial-btn w-full md:w-auto shrink-0 px-4 py-2.5 md:py-2 rounded text-xs tracking-wider font-medium flex items-center justify-center">
+            <span class="btn-text">查閱勞基法第 23 條 ↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 實務檢核備忘 -->
+    <section id="sec-checklist" class="scroll-mt-16 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-1 border-b border-[#DCD6CC] pb-2.5">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">勞動基準法 第 23 條第 1 項</span>
-            <span class="text-xs text-slate-400">《工資扣抵同意書》第四條</span>
-          </div>
-          <h3 class="text-2xl font-bold text-white mb-3">工資明細提供與明確註記義務</h3>
-          <p class="text-slate-300 text-sm leading-relaxed mb-4">
-            <strong>【文件條款情境】</strong><br>
-            雇主每次執行工資扣抵時，應於每月薪資發放明細單明確註記「職災給付抵充扣款」項目及當期扣款數額。
-          </p>
-          <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 text-xs text-slate-300 leading-relaxed">
-            <strong>法條要旨：</strong>雇主給付工資時，應提供工資各項目計算方式明細。明確列示扣抵項目與剩餘金額，可避免勞檢時被認定為不明原因扣薪，保障勞資雙方查核權益。
-          </div>
+          <span class="text-[11px] tracking-[0.18em] body-black font-medium block">03 ・ COMPLIANCE CHECKLIST</span>
+          <h2 class="font-serif-tc text-xl sm:text-2xl font-bold title-blue">實務簽署檢核備忘</h2>
         </div>
-        <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=23" target="_blank" rel="noopener noreferrer"
-           class="law-link mt-5 w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold flex items-center justify-center gap-2">
-          <span>查閱勞基法第 23 條（全國法規資料庫）</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-        </a>
-      </div>
-    </div>
-
-    <div class="text-slate-500 text-xs flex justify-between">
-      <span>全國法規資料庫代號：B0000001（民法）、N0030001（勞動基準法）</span>
-      <span>5 / 6</span>
-    </div>
-  </section>
-
-  <!-- Slide 6: 法源總覽表與實務檢核建議 -->
-  <section class="slide bg-slate-900">
-    <div class="flex justify-between items-end border-b border-slate-800 pb-4">
-      <div>
-        <span class="text-sky-400 text-sm font-bold tracking-wider">05 / SUMMARY &amp; COMPLIANCE CHECKLIST</span>
-        <h2 class="text-3xl font-bold text-white mt-1">法源查閱總覽與實務簽署檢核重點</h2>
-      </div>
-      <span class="text-slate-400 text-sm">一鍵驗證所有法規連結</span>
-    </div>
-
-    <div class="slide-content my-auto py-3 space-y-5">
-      <!-- Master Table -->
-      <div class="glass-card rounded-xl overflow-hidden border border-slate-700/70">
-        <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="bg-slate-800/90 text-slate-200 border-b border-slate-700">
-              <th class="py-3 px-4 font-bold">法規名稱</th>
-              <th class="py-3 px-4 font-bold">條文</th>
-              <th class="py-3 px-4 font-bold">引用類型</th>
-              <th class="py-3 px-4 font-bold">核心規範作用</th>
-              <th class="py-3 px-4 font-bold text-right">全國法規資料庫</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-800 text-slate-300">
-            <tr class="hover:bg-slate-800/40">
-              <td class="py-2.5 px-4 font-medium text-white">勞動基準法</td>
-              <td class="py-2.5 px-4 text-sky-400 font-semibold">第 59 條第 2 款及但書</td>
-              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-xs">明文引用</span></td>
-              <td class="py-2.5 px-4">雇主原領工資補償義務與同事故抵充權</td>
-              <td class="py-2.5 px-4 text-right"><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=59" target="_blank" class="text-sky-400 hover:underline font-medium">開啟法條 ↗</a></td>
-            </tr>
-            <tr class="hover:bg-slate-800/40">
-              <td class="py-2.5 px-4 font-medium text-white">勞動基準法</td>
-              <td class="py-2.5 px-4 text-sky-400 font-semibold">第 22 條第 2 項</td>
-              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-xs">明文引用</span></td>
-              <td class="py-2.5 px-4">勞雇雙方合意自後續工資扣抵之合法基礎</td>
-              <td class="py-2.5 px-4 text-right"><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=22" target="_blank" class="text-sky-400 hover:underline font-medium">開啟法條 ↗</a></td>
-            </tr>
-            <tr class="hover:bg-slate-800/40">
-              <td class="py-2.5 px-4 font-medium text-white">勞工職業災害保險及保護法</td>
-              <td class="py-2.5 px-4 text-emerald-400 font-semibold">第 90 條</td>
-              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-xs">明文引用</span></td>
-              <td class="py-2.5 px-4">災保專法明確授權雇主以職災給付抵充補償</td>
-              <td class="py-2.5 px-4 text-right"><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=90" target="_blank" class="text-emerald-400 hover:underline font-medium">開啟法條 ↗</a></td>
-            </tr>
-            <tr class="hover:bg-slate-800/40">
-              <td class="py-2.5 px-4 font-medium text-white">勞工職業災害保險及保護法</td>
-              <td class="py-2.5 px-4 text-teal-400 font-semibold">第 42 條</td>
-              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-700 text-slate-300 text-xs">延伸對應</span></td>
-              <td class="py-2.5 px-4">職災傷病給付請領資格與發給比例（100% / 70%）</td>
-              <td class="py-2.5 px-4 text-right"><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=42" target="_blank" class="text-teal-400 hover:underline font-medium">開啟法條 ↗</a></td>
-            </tr>
-            <tr class="hover:bg-slate-800/40">
-              <td class="py-2.5 px-4 font-medium text-white">民法</td>
-              <td class="py-2.5 px-4 text-purple-400 font-semibold">第 179 條</td>
-              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-700 text-slate-300 text-xs">隱含法理</span></td>
-              <td class="py-2.5 px-4">勞工受領給付後未依約返還之不當得利追償依據</td>
-              <td class="py-2.5 px-4 text-right"><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=B0000001&flno=179" target="_blank" class="text-purple-400 hover:underline font-medium">開啟法條 ↗</a></td>
-            </tr>
-            <tr class="hover:bg-slate-800/40">
-              <td class="py-2.5 px-4 font-medium text-white">勞動基準法</td>
-              <td class="py-2.5 px-4 text-amber-400 font-semibold">第 23 條第 1 項</td>
-              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-700 text-slate-300 text-xs">隱含法理</span></td>
-              <td class="py-2.5 px-4">雇主提供薪資明細並註記扣抵項目之義務</td>
-              <td class="py-2.5 px-4 text-right"><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=23" target="_blank" class="text-amber-400 hover:underline font-medium">開啟法條 ↗</a></td>
-            </tr>
-          </tbody>
-        </table>
+        <span class="text-xs body-black">降低勞資爭議與勞動檢查風險之三項建議</span>
       </div>
 
-      <!-- 3 Key Takeaways -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="glass-card p-4 rounded-xl border-l-4 border-l-emerald-400">
-          <div class="text-emerald-400 font-bold text-sm mb-1">1. 法源引用精準無誤</div>
-          <p class="text-xs text-slate-300 leading-relaxed">兩份文件正確區分「補償抵充（災保法§90、勞基法§59）」與「工資扣抵合意（勞基法§22）」，法律架構完整嚴謹。</p>
+        <div class="paper-card p-4 sm:p-5 rounded-lg border-t-[3px] border-t-[#1D4ED8]">
+          <h3 class="font-serif-tc title-blue font-bold text-base mb-1.5">01. 法源架構完整嚴謹</h3>
+          <p class="text-xs sm:text-sm md:text-xs body-black leading-relaxed font-normal">
+            兩份文件精準區分「補償抵充（<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=90" target="_blank" rel="noopener noreferrer" class="inline-law-link">災保法第 90 條</a>、<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=59" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞基法第 59 條</a>）」與「工資扣抵合意（<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=22" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞基法第 22 條</a>）」，法律依據相互呼應。
+          </p>
         </div>
-        <div class="glass-card p-4 rounded-xl border-l-4 border-l-sky-400">
-          <div class="text-sky-400 font-bold text-sm mb-1">2. 簽署時機建議分開</div>
-          <p class="text-xs text-slate-300 leading-relaxed">《抵充同意書》於墊付薪資時簽署；《工資扣抵同意書》建議於勞保局核發給付、確定實際金額後再填寫簽署，避免預扣爭議。</p>
+        <div class="paper-card p-4 sm:p-5 rounded-lg border-t-[3px] border-t-[#1D4ED8]">
+          <h3 class="font-serif-tc title-blue font-bold text-base mb-1.5">02. 兩階段分開簽署</h3>
+          <p class="text-xs sm:text-sm md:text-xs body-black leading-relaxed font-normal">
+            《抵充同意書》於雇主墊付薪資時簽署；《工資扣抵同意書》宜待勞保局依<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050031&flno=42" target="_blank" rel="noopener noreferrer" class="inline-law-link">災保法第 42 條</a>核發給付、確定實際金額後再填寫簽署，避免預扣爭議。
+          </p>
         </div>
-        <div class="glass-card p-4 rounded-xl border-l-4 border-l-amber-400">
-          <div class="text-amber-400 font-bold text-sm mb-1">3. 核對簽名與薪資單留存</div>
-          <p class="text-xs text-slate-300 leading-relaxed">分期扣抵表中設有「核對簽名」欄，且每月薪資單須註記「職災給付抵充扣款」，建議雙方完整留存備查。</p>
+        <div class="paper-card p-4 sm:p-5 rounded-lg border-t-[3px] border-t-[#1D4ED8]">
+          <h3 class="font-serif-tc title-blue font-bold text-base mb-1.5">03. 核對簽名與單據留存</h3>
+          <p class="text-xs sm:text-sm md:text-xs body-black leading-relaxed font-normal">
+            分期扣抵表設有「核對簽名」欄，且每月薪資單須依<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=23" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞基法第 23 條</a>註記「職災給付抵充扣款」，建議雙方完整留存備查。
+          </p>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="text-slate-500 text-xs flex justify-between">
-      <span>資料來源：法務部全國法規資料庫（law.moj.gov.tw）</span>
-      <span>6 / 6</span>
-    </div>
-  </section>
+    <!-- Footer -->
+    <footer class="pt-6 border-t border-[#DCD6CC] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs body-black">
+      <div class="leading-relaxed">
+        法規全法總覽：
+        <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030001" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞動基準法</a> ｜
+        <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0050031" target="_blank" rel="noopener noreferrer" class="inline-law-link">勞工職業災害保險及保護法</a> ｜
+        <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=B0000001" target="_blank" rel="noopener noreferrer" class="inline-law-link">民法</a>
+      </div>
+      <span class="font-serif-tc italic">End of Briefing</span>
+    </footer>
 
-  <!-- Floating Navigation Controls -->
-  <div class="fixed bottom-4 right-6 z-50 flex items-center gap-2 glass-card px-3 py-2 rounded-full shadow-lg">
-    <button id="prevBtn" onclick="changeSlide(-1)" class="p-2 rounded-full hover:bg-slate-700 text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition" title="上一頁 (←)">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-    </button>
-    <span id="slideCounter" class="text-xs font-bold text-slate-300 px-2">1 / 6</span>
-    <button id="nextBtn" onclick="changeSlide(1)" class="p-2 rounded-full hover:bg-slate-700 text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition" title="下一頁 (→)">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-    </button>
-  </div>
+  </main>
 
-  <script>
-    const slides = document.querySelectorAll('.slide');
-    const progressBar = document.getElementById('progressBar');
-    const slideCounter = document.getElementById('slideCounter');
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
-    let currentSlide = 0;
-
-    function updateSlide() {
-      slides.forEach((slide, index) => {
-        slide.classList.toggle('active', index === currentSlide);
-      });
-      const total = slides.length;
-      const progress = ((currentSlide + 1) / total) * 100;
-      progressBar.style.width = `${progress}%`;
-      slideCounter.textContent = `${currentSlide + 1} / ${total}`;
-      prevBtn.disabled = currentSlide === 0;
-      nextBtn.disabled = currentSlide === total - 1;
-    }
-
-    function changeSlide(direction) {
-      const next = currentSlide + direction;
-      if (next >= 0 && next < slides.length) {
-        currentSlide = next;
-        updateSlide();
-      }
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
-        e.preventDefault();
-        changeSlide(1);
-      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-        e.preventDefault();
-        changeSlide(-1);
-      }
-    });
-
-    updateSlide();
-  </script>
 </body>
 </html>
